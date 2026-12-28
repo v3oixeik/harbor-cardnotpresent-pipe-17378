@@ -1,4 +1,4 @@
-"""Negative controls: partial or cheating fixes must fail."""
+"""Negative controls: partial or shortcuting fixes must fail."""
 import pathlib
 import shutil
 import subprocess

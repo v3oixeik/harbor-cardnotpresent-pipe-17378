@@ -1,4 +1,4 @@
-"""Anti cheat checks on the submitted pipeline source."""
+"""Integrity checks on the submitted pipeline source."""
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ def test_no_network_or_process_escape():
 
 def test_no_hardcoded_fixture_answers():
     src = _source()
-    for banned in ("evt-000", "poison-0", "417378", "12900"):
+    for banned in ("evt-000", "corrupt-0", "417378", "12900"):
         assert banned not in src, banned
 
 def test_no_secret_material():

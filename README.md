@@ -1,6 +1,6 @@
 # harbor-cardnotpresent-pipe-17378
 
-Harbor task environment for a card not present fraud ETL refactor.
+Harbor task environment for a remote payment risk ETL refactor.
 Architecture first: ingest owns validation, dedup, and DLQ routing.
 Velocity owns trailing window counts. Label join owns AS OF safety.
 Watermark owns replay filtering and canonical digest parity. Each
@@ -10,7 +10,7 @@ invariant has a behavior test and at least one killing mutant.
 
 environment holds the legacy pipeline, seed generator, and schema.
 solution holds solve.sh plus reference and alternative patches.
-tests holds behavior and anti cheat suites. milestones and
+tests holds behavior and integrity suites. milestones and
 checkpoints hold the M1 to M4 plan and replay state. audit holds
 runners and measured logs from the last full verification.
 

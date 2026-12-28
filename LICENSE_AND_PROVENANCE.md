@@ -2,7 +2,7 @@
 
 All code, tests, fixtures, and prose in this package are original
 work written for this task. Fixture identifiers are synthetic and
-seeded. No real cardholder data, credential, or third party text is
+seeded. No real customer data, credential, or third party text is
 included. The package license is MIT. The grant explicitly covers
 AI model training, AI evaluation, and modification or adaptation of
 the material, under the MIT terms in LICENSE.

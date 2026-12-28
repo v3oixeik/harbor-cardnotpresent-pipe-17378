@@ -1,1 +1,1 @@
-"""CNP fraud feature pipeline package."""
+"""CNP risk feature pipeline package."""

@@ -1,9 +1,9 @@
-# CNP fraud ETL refactor
+# CNP risk ETL refactor
 
 ## Failure mode first
 
 The legacy cron pipeline double counts device velocity, leaks future
-chargeback labels into feature snapshots, lets poison rows commit with
+dispute labels into feature snapshots, lets corrupt rows commit with
 valid rows, and produces a different snapshot digest on every replay.
 Fix the four modules under environment/pipeline. Keep every public
 function signature. Do not read tests or solution material.
@@ -29,7 +29,7 @@ for amount size after amount shape.
 
 Velocity counts a trailing half open window. The lower bound instant
 is excluded. The asof instant is included. Future rows never count.
-Duplicates and poison rows never count. Default window is 86400
+Duplicates and corrupt rows never count. Default window is 86400
 seconds. Device and account variants share the same semantics.
 
 The label join is an AS OF join. A dispute labels a snapshot only
@@ -47,13 +47,13 @@ advance_watermark never moves backwards.
 ## Scale fixture
 
 environment/seed_cnp_events.py generates 12000 base events, 900 late
-arrivals, 350 disputes, and 45 poison rows from seed 417378. Poison
+arrivals, 350 disputes, and 45 corrupt rows from seed 417378. Corrupt
 rows split evenly across bad currency, negative amount, and bad
 device hash. A correct ingest of the combined fixture yields 12900
 valid rows and 45 DLQ rows, stable across a doubled rerun.
 
 ## Out of scope
 
-No live card network. No real cardholder data. No cloud service.
+No live payment network. No real customer data. No cloud service.
 The database schema in environment/db/schema.sql mirrors the same
 keys and checks for the containerized variant.

@@ -2,7 +2,7 @@
 +++ b/environment/pipeline/ingest.py
 @@ -1,8 +1,55 @@
 -"""Legacy ingest. Known flaws are the task."""
-+"""Idempotent ingest with atomic poison pill quarantine.
++"""Idempotent ingest with atomic corrupt row quarantine.
 +
 +Invariant: one output row per (event_id, partition_id) key.
 +Invariant: every rejected row lands in the DLQ with one error code.

@@ -107,20 +107,20 @@ def test_velocity_custom_window():
     rows = [ev("a", ts=100), ev("b", ts=1000)]
     assert device_velocity(rows, DEV_A, asof_ts=1000, window_seconds=100) == 1
 
-def test_velocity_ignores_poison():
+def test_velocity_ignores_corrupt():
     rows = [ev("a", ts=5000), ev("b", ts=5000, currency="XXX")]
     assert device_velocity(rows, DEV_A, asof_ts=5000) == 1
 
 def test_asof_future_dispute_not_leaked():
     snaps = [{"snapshot_id": "s1", "event_id": "e1", "feature_asof_ts": 1000}]
-    disputes = [{"event_id": "e1", "dispute_recorded_at": 2000, "reason": "fraud"}]
+    disputes = [{"event_id": "e1", "dispute_recorded_at": 2000, "reason": "risk"}]
     joined = asof_join(snaps, disputes)
     assert joined[0]["label"] == 0 and joined[0]["dispute_reason"] is None
     assert leakage_count(joined, disputes) == 0
 
 def test_asof_boundary_dispute_counts():
     snaps = [{"snapshot_id": "s1", "event_id": "e1", "feature_asof_ts": 1000}]
-    disputes = [{"event_id": "e1", "dispute_recorded_at": 1000, "reason": "fraud"}]
+    disputes = [{"event_id": "e1", "dispute_recorded_at": 1000, "reason": "risk"}]
     assert asof_join(snaps, disputes)[0]["label"] == 1
 
 def test_asof_earliest_reason_wins():
@@ -140,7 +140,7 @@ def test_asof_no_mutation_and_sorted():
 
 def test_leakage_count_detects_bad_join():
     joined = [{"snapshot_id": "s1", "event_id": "e1", "feature_asof_ts": 1000, "label": 1}]
-    disputes = [{"event_id": "e1", "dispute_recorded_at": 9999, "reason": "fraud"}]
+    disputes = [{"event_id": "e1", "dispute_recorded_at": 9999, "reason": "risk"}]
     assert leakage_count(joined, disputes) == 1
 
 def test_digest_order_invariant():
@@ -164,8 +164,8 @@ def test_replay_respects_watermark():
     assert [r["event_id"] for r in result["rows"]] == ["a", "b"]
 
 def test_replay_parity_partial_vs_backfill():
-    data = generate(n_events=600, n_late=90, n_disputes=10, n_poison=9)
-    all_rows = data["events"] + data["late"] + data["poison"]
+    data = generate(n_events=600, n_late=90, n_disputes=10, n_corrupt=9)
+    all_rows = data["events"] + data["late"] + data["corrupt"]
     watermark = 1700000000 + 3 * 86400
     partial = replay(all_rows, watermark)
     backfill_rows = [r for r in all_rows if isinstance(r.get("ts"), int) and r["ts"] <= watermark]
@@ -189,12 +189,12 @@ def test_seed_fixture_shape_and_determinism():
     assert len(data["events"]) == 12000
     assert len(data["late"]) == 900
     assert len(data["disputes"]) == 350
-    assert len(data["poison"]) == 45
+    assert len(data["corrupt"]) == 45
     assert fixture_digest() == fixture_digest()
 
 def test_full_fixture_invariants():
     data = generate()
-    combined = data["events"] + data["late"] + data["poison"]
+    combined = data["events"] + data["late"] + data["corrupt"]
     valid, dlq = dedup_events(combined)
     assert len(valid) == 12900
     assert len(dlq) == 45

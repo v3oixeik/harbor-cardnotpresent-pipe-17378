@@ -1,8 +1,8 @@
 id: harbor-cardnotpresent-pipe-17378
-title: CNP chargeback and device velocity ETL refactor
+title: CNP dispute and device velocity ETL refactor
 category: B4 data pipeline refactor
 difficulty: expert
-domain: risk and anti fraud
+domain: risk and anti risk
 timeout_seconds: 14400
 resources:
   cpus: 2

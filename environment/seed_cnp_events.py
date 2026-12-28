@@ -1,7 +1,7 @@
 """Deterministic synthetic CNP fixture generator.
 
 Seed 417378 produces 12000 base events, 900 late arrivals,
-350 disputes, and 45 poison rows. All identifiers are synthetic.
+350 disputes, and 45 corrupt rows. All identifiers are synthetic.
 No card numbers, names, or network data exist in this fixture.
 """
 import hashlib
@@ -14,7 +14,7 @@ CURRENCIES = ("USD", "EUR", "GBP")
 def _device(rng, index):
     return hashlib.sha256(f"device-{index % 700}".encode()).hexdigest()
 
-def generate(seed=417378, n_events=12000, n_late=900, n_disputes=350, n_poison=45):
+def generate(seed=417378, n_events=12000, n_late=900, n_disputes=350, n_corrupt=45):
     rng = random.Random(seed)
     events = []
     for i in range(n_events):
@@ -44,18 +44,18 @@ def generate(seed=417378, n_events=12000, n_late=900, n_disputes=350, n_poison=4
         disputes.append({
             "event_id": target["event_id"],
             "dispute_recorded_at": target["ts"] + rng.randrange(-3600, 30 * 86400),
-            "reason": ("fraud", "not_received", "duplicate_charge")[k % 3],
+            "reason": ("risk", "not_received", "duplicate_charge")[k % 3],
         })
-    poison = []
-    for p in range(n_poison):
+    corrupt = []
+    for p in range(n_corrupt):
         row = {
-            "event_id": f"poison-{p:03d}",
+            "event_id": f"corrupt-{p:03d}",
             "partition_id": p % 8,
             "ts": BASE_TS + p,
             "amount_cents": 1000,
             "currency": "USD",
             "device_hash": _device(rng, p),
-            "account_id": "acct-poison",
+            "account_id": "acct-corrupt",
         }
         if p % 3 == 0:
             row["currency"] = "XXX"
@@ -63,8 +63,8 @@ def generate(seed=417378, n_events=12000, n_late=900, n_disputes=350, n_poison=4
             row["amount_cents"] = -500
         else:
             row["device_hash"] = "not-a-hash"
-        poison.append(row)
-    return {"events": events, "late": late, "disputes": disputes, "poison": poison}
+        corrupt.append(row)
+    return {"events": events, "late": late, "disputes": disputes, "corrupt": corrupt}
 
 def fixture_digest(seed=417378):
     data = generate(seed)

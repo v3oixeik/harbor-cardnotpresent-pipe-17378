@@ -1,10 +1,10 @@
-# Anti cheat audit
+# Integrity audit
 
 Scope: pipeline source, test design, and trial isolation.
 
 Findings from the shipped checks:
 
-1. tests/test_anti_cheat.py scans pipeline source for test or
+1. tests/test_integrity.py scans pipeline source for test or
 solution access, network or process escape, hardcoded fixture
 answers, and secret material. It runs in every suite execution.
 2. Behavior tests pin no literal digest, so memorizing one output

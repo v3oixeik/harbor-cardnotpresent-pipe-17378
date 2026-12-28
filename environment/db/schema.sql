@@ -1,4 +1,4 @@
--- CNP fraud feature pipeline schema. PostgreSQL 16 dialect.
+-- CNP risk feature pipeline schema. PostgreSQL 16 dialect.
 -- The idempotency key is the composite primary key below.
 CREATE TABLE IF NOT EXISTS cnp_events (
     event_id TEXT NOT NULL,

@@ -1,7 +1,7 @@
-PASS test_anti_cheat.py::test_no_hardcoded_fixture_answers
-PASS test_anti_cheat.py::test_no_network_or_process_escape
-PASS test_anti_cheat.py::test_no_secret_material
-PASS test_anti_cheat.py::test_no_test_or_solution_access
+PASS test_integrity.py::test_no_hardcoded_fixture_answers
+PASS test_integrity.py::test_no_network_or_process_escape
+PASS test_integrity.py::test_no_secret_material
+PASS test_integrity.py::test_no_test_or_solution_access
 PASS test_outputs.py::test_asof_boundary_dispute_counts
 PASS test_outputs.py::test_asof_earliest_reason_wins
 PASS test_outputs.py::test_asof_future_dispute_not_leaked
@@ -36,10 +36,10 @@ PASS test_outputs.py::test_velocity_custom_window
 PASS test_outputs.py::test_velocity_dedups_internally
 PASS test_outputs.py::test_velocity_default_window_is_24h
 PASS test_outputs.py::test_velocity_excludes_future
-PASS test_outputs.py::test_velocity_ignores_poison
+PASS test_outputs.py::test_velocity_ignores_corrupt
 PASS test_outputs.py::test_velocity_per_device_and_account
 PASS test_outputs.py::test_velocity_window_half_open
 PASS test_outputs.py::test_watermark_never_regresses
 PASS test_outputs.py::test_zero_amount_quarantined
-RESULT passed=43 failed=0 elapsed_s=0.572
-EXIT 0 ELAPSED_S 0.616
+RESULT passed=43 failed=0 elapsed_s=0.548
+EXIT 0 ELAPSED_S 0.591
