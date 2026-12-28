@@ -18,7 +18,7 @@
       "milestone": "M1",
       "baseline": "legacy",
       "exit_code": 0,
-      "duration_ms": 139.0,
+      "duration_ms": 139.9,
       "measured": {
         "events": 12000,
         "late": 900,
@@ -32,7 +32,7 @@
       "milestone": "M2",
       "baseline": "reference_patch",
       "exit_code": 0,
-      "duration_ms": 167.6,
+      "duration_ms": 162.3,
       "measured": {
         "valid": 12900,
         "dlq": 45,
@@ -50,7 +50,7 @@
       "milestone": "M3",
       "baseline": "reference_patch",
       "exit_code": 0,
-      "duration_ms": 88.9,
+      "duration_ms": 91.2,
       "measured": {
         "window_edge_count": 1,
         "snapshots": 2000,
@@ -63,7 +63,7 @@
       "milestone": "M4",
       "baseline": "reference_patch",
       "exit_code": 0,
-      "duration_ms": 49.5,
+      "duration_ms": 50.9,
       "measured": {
         "watermark": 1700259200,
         "rows_kept": 338,
@@ -75,5 +75,5 @@
       "stderr_tail": ""
     }
   ],
-  "elapsed_s": 0.473
+  "elapsed_s": 0.472
 }

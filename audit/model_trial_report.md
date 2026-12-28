@@ -34,12 +34,17 @@ leak across modules. The digest projection must cover every field,
 or a field change stays invisible. Watermark advance and replay
 must agree as one state machine, including rollback attempts.
 
-Ambiguities noted. The DLQ row shape is not spelled out in
-instruction.md; the attempt used event plus error_code keys and the
-suite accepted that shape. The digest canonical form is free by
-design. Velocity omits zero count keys. None of these changed the
-outcome, but naming the DLQ shape in instruction.md would remove
-the only guess the trial had to make.
+Ambiguities noted and closed. During the trial, the DLQ row shape
+was not spelled out in instruction.md; the attempt used event plus
+error_code keys and the suite accepted that shape. That finding has
+now been written back into instruction.md: each DLQ output row is a
+mapping with exactly two keys, `event` holding the original rejected
+input row unchanged and `error_code` holding exactly one code from
+the closed set listed there, with no other keys, and replay returns
+the same shape. The ambiguity the trial surfaced is therefore
+clarified in the revised instruction, so a later solver needs no
+guess on this point. The digest canonical form is free by design.
+Velocity omits zero count keys. None of these changed the outcome.
 
 Difficulty calibration. A strong model with the full instruction
 solves all four coupled modules in one pass in about twenty seconds

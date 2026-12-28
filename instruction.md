@@ -21,11 +21,17 @@ integers for this contract.
 
 Ingest returns valid rows and DLQ rows. Dedup key is the pair
 (event_id, partition_id). First occurrence wins. Valid rows sort by
-ts, then event_id, then partition_id. Each rejected row carries one
-error_code from this set: not_a_mapping, bad_event_id, bad_partition,
-bad_timestamp, bad_amount, amount_too_large, bad_currency,
-bad_device_hash, bad_account. Validation order follows that listing
-for amount size after amount shape.
+ts, then event_id, then partition_id.
+
+Each DLQ output row is a mapping with exactly two keys: `event` and
+`error_code`, and no other keys. The `event` value is the original
+rejected input row, unchanged. The `error_code` value is a string
+holding exactly one code from this closed set: `not_a_mapping`,
+`bad_event_id`, `bad_partition`, `bad_timestamp`, `bad_amount`,
+`amount_too_large`, `bad_currency`, `bad_device_hash`, `bad_account`.
+Validation order follows that listing, with amount size checked after
+amount shape. Dropped exact key duplicates produce no DLQ row. The
+`dlq` list returned by replay uses this same row shape.
 
 Velocity counts a trailing half open window. The lower bound instant
 is excluded. The asof instant is included. Future rows never count.

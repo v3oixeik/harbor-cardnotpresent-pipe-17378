@@ -55,5 +55,5 @@ PASS test_outputs.py::test_velocity_per_device_and_account
 PASS test_outputs.py::test_velocity_window_half_open
 PASS test_outputs.py::test_watermark_never_regresses
 PASS test_outputs.py::test_zero_amount_quarantined
-RESULT passed=57 failed=0 elapsed_s=0.580
-EXIT 0 ELAPSED_S 0.622
+RESULT passed=57 failed=0 elapsed_s=0.639
+EXIT 0 ELAPSED_S 0.699
