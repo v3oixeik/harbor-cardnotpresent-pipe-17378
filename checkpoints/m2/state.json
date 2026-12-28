@@ -1,0 +1,6 @@
+{
+  "milestone": "M2",
+  "title": "Ingest and DLQ",
+  "exit": "dedup key and 45 row DLQ verified",
+  "seed": 417378
+}

@@ -1,0 +1,149 @@
+{
+  "mutants_total": 28,
+  "killed": 28,
+  "survived": 0,
+  "kill_rate": 1.0,
+  "elapsed_s": 16.899,
+  "results": [
+    {
+      "mutant": "currency_check_removed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "negative_amount_allowed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bool_amount_allowed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "device_hash_length_32",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "dedup_key_drops_partition",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "output_sort_reversed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "dlq_append_removed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "amount_cap_raised",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "negative_partition_allowed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "zero_timestamp_allowed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "empty_event_id_allowed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "dedup_check_removed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "velocity_low_bound_inclusive",
+      "file": "velocity_agg.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "velocity_asof_excluded",
+      "file": "velocity_agg.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "velocity_default_window_1h",
+      "file": "velocity_agg.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "velocity_wrong_field",
+      "file": "velocity_agg.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "velocity_no_dedup",
+      "file": "velocity_agg.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "asof_boundary_excluded",
+      "file": "label_join.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "label_inverted",
+      "file": "label_join.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "latest_reason_wins",
+      "file": "label_join.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "snapshot_sort_reversed",
+      "file": "label_join.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "leakage_always_zero",
+      "file": "label_join.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "replay_watermark_exclusive",
+      "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "watermark_regresses",
+      "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "digest_drops_amount",
+      "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "digest_drops_currency",
+      "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "replay_dlq_emptied",
+      "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "digest_no_dedup",
+      "file": "watermark.py",
+      "status": "killed"
+    }
+  ]
+}

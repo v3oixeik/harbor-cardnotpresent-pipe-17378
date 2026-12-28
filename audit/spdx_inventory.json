@@ -1,0 +1,59 @@
+{
+  "dependencies": [
+    {
+      "name": "python",
+      "version": "3.12",
+      "license": "PSF-2.0",
+      "use": "runtime image"
+    },
+    {
+      "name": "postgres",
+      "version": "16",
+      "license": "PostgreSQL",
+      "use": "database image"
+    },
+    {
+      "name": "pydantic",
+      "version": "2.10.3",
+      "license": "MIT",
+      "use": "container dependency"
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.0.36",
+      "license": "MIT",
+      "use": "container dependency"
+    },
+    {
+      "name": "pg8000",
+      "version": "1.31.2",
+      "license": "BSD-3-Clause",
+      "use": "container dependency"
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.2",
+      "license": "MIT",
+      "use": "container dependency"
+    },
+    {
+      "name": "pytest",
+      "version": "8.3.4",
+      "license": "MIT",
+      "use": "container test runner"
+    },
+    {
+      "name": "ruff",
+      "version": "0.8.4",
+      "license": "MIT",
+      "use": "container linter"
+    },
+    {
+      "name": "this package",
+      "version": "1.0.0",
+      "license": "MIT",
+      "use": "original code and fixtures"
+    }
+  ],
+  "copyleft_count": 0
+}

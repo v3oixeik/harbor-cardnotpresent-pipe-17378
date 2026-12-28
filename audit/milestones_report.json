@@ -1,0 +1,17 @@
+{
+  "dag_acyclic": true,
+  "topological_order": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "checkpoints_replayed": [
+    "m1",
+    "m2",
+    "m3",
+    "m4"
+  ],
+  "trace_entries": 4,
+  "elapsed_s": 0.0
+}

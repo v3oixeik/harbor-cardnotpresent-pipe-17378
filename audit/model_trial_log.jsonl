@@ -1,0 +1,4 @@
+{"step": "isolated_copy_ready", "ts": "2026-12-28T17:43:50.662698+00:00", "withheld": ["tests", "solution", "audit", "checkpoints"]}
+{"modules_touched": ["ingest.py"], "step": "naive_dedup_attempt_applied", "ts": "2026-12-28T17:43:50.662814+00:00"}
+{"exit_code": 1, "result": "RESULT passed=18 failed=25 elapsed_s=0.305", "step": "scored_after_mounting_tests", "ts": "2026-12-28T17:43:51.016278+00:00"}
+{"elapsed_s": 0.358, "step": "trial_finished", "ts": "2026-12-28T17:43:51.017137+00:00"}

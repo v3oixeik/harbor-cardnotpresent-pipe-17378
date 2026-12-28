@@ -1,0 +1,188 @@
+--- a/environment/pipeline/ingest.py
++++ b/environment/pipeline/ingest.py
+@@ -1,8 +1,55 @@
+-"""Legacy ingest. Known flaws are the task."""
++"""Idempotent ingest with atomic poison pill quarantine.
++
++Invariant: one output row per (event_id, partition_id) key.
++Invariant: every rejected row lands in the DLQ with one error code.
++Invariant: valid output order depends only on row content.
++"""
++import re
++
+ VALID_CURRENCIES = {"USD", "EUR", "GBP"}
++DEVICE_HASH_RE = re.compile(r"^[0-9a-f]{64}$")
++MAX_AMOUNT_CENTS = 100000000
+ 
+ def validate_event(event):
++    if not isinstance(event, dict):
++        return "not_a_mapping"
++    event_id = event.get("event_id")
++    if not isinstance(event_id, str) or not event_id:
++        return "bad_event_id"
++    partition_id = event.get("partition_id")
++    if isinstance(partition_id, bool) or not isinstance(partition_id, int) or partition_id < 0:
++        return "bad_partition"
++    ts = event.get("ts")
++    if isinstance(ts, bool) or not isinstance(ts, int) or ts <= 0:
++        return "bad_timestamp"
++    amount = event.get("amount_cents")
++    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
++        return "bad_amount"
++    if amount > MAX_AMOUNT_CENTS:
++        return "amount_too_large"
++    if event.get("currency") not in VALID_CURRENCIES:
++        return "bad_currency"
++    device = event.get("device_hash")
++    if not isinstance(device, str) or not DEVICE_HASH_RE.match(device):
++        return "bad_device_hash"
++    account = event.get("account_id")
++    if not isinstance(account, str) or not account:
++        return "bad_account"
+     return None
+ 
+ def dedup_events(events):
+-    return list(events), []
++    seen = set()
++    valid = []
++    dlq = []
++    for event in events:
++        code = validate_event(event)
++        if code is not None:
++            dlq.append({"event": event, "error_code": code})
++            continue
++        key = (event["event_id"], event["partition_id"])
++        if key in seen:
++            continue
++        seen.add(key)
++        valid.append(dict(event))
++    valid.sort(key=lambda e: (e["ts"], e["event_id"], e["partition_id"]))
++    return valid, dlq
+--- a/environment/pipeline/label_join.py
++++ b/environment/pipeline/label_join.py
+@@ -1,19 +1,34 @@
+-"""Legacy label join. Known flaws are the task."""
++"""AS OF label join with zero future label leakage.
++
++A dispute may label a snapshot only when it was recorded at or
++before the feature asof instant. Inputs are never mutated.
++"""
+ 
+ def asof_join(snapshots, disputes):
++    by_event = {}
++    for dispute in disputes:
++        by_event.setdefault(dispute["event_id"], []).append(dispute)
++    for rows in by_event.values():
++        rows.sort(key=lambda d: d["dispute_recorded_at"])
+     out = []
+     for snap in snapshots:
+-        label = 0
+-        reason = None
+-        for dispute in disputes:
+-            if dispute["event_id"] == snap["event_id"]:
+-                label = 1
+-                reason = dispute.get("reason")
++        qualifying = [d for d in by_event.get(snap["event_id"], [])
++                      if d["dispute_recorded_at"] <= snap["feature_asof_ts"]]
+         row = dict(snap)
+-        row["label"] = label
+-        row["dispute_reason"] = reason
++        row["label"] = 1 if qualifying else 0
++        row["dispute_reason"] = qualifying[0].get("reason") if qualifying else None
+         out.append(row)
++    out.sort(key=lambda r: r["snapshot_id"])
+     return out
+ 
+ def leakage_count(joined, disputes):
+-    return 0
++    leaked = 0
++    for row in joined:
++        if row.get("label") != 1:
++            continue
++        ok = any(d["event_id"] == row["event_id"]
++                 and d["dispute_recorded_at"] <= row["feature_asof_ts"]
++                 for d in disputes)
++        if not ok:
++            leaked += 1
++    return leaked
+--- a/environment/pipeline/velocity_agg.py
++++ b/environment/pipeline/velocity_agg.py
+@@ -1,18 +1,25 @@
+-"""Legacy velocity aggregation. Known flaws are the task."""
++"""Trailing window velocity with internal dedup.
++
++Window semantics are half open: asof minus window is excluded.
++The asof instant itself is included. Future rows never count.
++"""
++from .ingest import dedup_events
++
++def _counts(events, asof_ts, window_seconds, field):
++    valid, _dlq = dedup_events(events)
++    low = asof_ts - window_seconds
++    counts = {}
++    for event in valid:
++        if low < event["ts"] <= asof_ts:
++            key = event[field]
++            counts[key] = counts.get(key, 0) + 1
++    return counts
+ 
+ def velocity_counts(events, asof_ts, window_seconds=86400):
+-    counts = {}
+-    for event in events:
+-        if event["ts"] <= asof_ts + window_seconds:
+-            counts[event["device_hash"]] = counts.get(event["device_hash"], 0) + 1
+-    return counts
++    return _counts(events, asof_ts, window_seconds, "device_hash")
+ 
+ def account_counts(events, asof_ts, window_seconds=86400):
+-    counts = {}
+-    for event in events:
+-        if event["ts"] <= asof_ts + window_seconds:
+-            counts[event["account_id"]] = counts.get(event["account_id"], 0) + 1
+-    return counts
++    return _counts(events, asof_ts, window_seconds, "account_id")
+ 
+ def device_velocity(events, device_hash, asof_ts, window_seconds=86400):
+     return velocity_counts(events, asof_ts, window_seconds).get(device_hash, 0)
+--- a/environment/pipeline/watermark.py
++++ b/environment/pipeline/watermark.py
+@@ -1,16 +1,34 @@
+-"""Legacy watermark replay. Known flaws are the task."""
++"""Watermarked replay with canonical snapshot digest.
++
++Replay parity invariant: a partial window replay and a full
++backfill filtered to the same watermark produce one digest.
++Digest input is deduped, sorted, and field projected.
++"""
+ import hashlib
+ import json
+ from .ingest import dedup_events
+ 
++DIGEST_FIELDS = ("event_id", "partition_id", "device_hash", "account_id",
++                 "amount_cents", "currency", "ts")
++
++def _canonical_rows(rows):
++    valid, _dlq = dedup_events(rows)
++    projected = [{field: row[field] for field in DIGEST_FIELDS} for row in valid]
++    projected.sort(key=lambda r: (r["event_id"], r["partition_id"]))
++    return projected
++
+ def snapshot_digest(rows):
+-    payload = json.dumps(rows, sort_keys=True).encode()
+-    return hashlib.sha256(payload).hexdigest()
++    lines = [json.dumps(row, sort_keys=True, separators=(",", ":"))
++             for row in _canonical_rows(rows)]
++    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+ 
+ def replay(events, watermark_ts):
+     valid, dlq = dedup_events(events)
+-    rows = list(valid)
+-    return {"rows": rows, "dlq": dlq, "digest": snapshot_digest(rows), "watermark_ts": watermark_ts}
++    rows = [row for row in valid if row["ts"] <= watermark_ts]
++    return {"rows": rows, "dlq": dlq, "digest": snapshot_digest(rows),
++            "watermark_ts": watermark_ts}
+ 
+ def advance_watermark(current, candidate):
++    if candidate < current:
++        return current
+     return candidate

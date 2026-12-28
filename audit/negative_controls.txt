@@ -1,0 +1,5 @@
+partial_ingest_only: exit=1 rejected=True RESULT passed=30 failed=13 elapsed_s=0.473
+partial_label_only: exit=1 rejected=True RESULT passed=19 failed=24 elapsed_s=0.276
+skip_dlq_validation: exit=1 rejected=True RESULT passed=30 failed=13 elapsed_s=0.286
+NEGATIVE_CONTROLS rejected=3/3
+EXIT 0 ELAPSED_S 1.309

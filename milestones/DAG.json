@@ -1,0 +1,38 @@
+{
+  "milestones": [
+    {
+      "id": "M1",
+      "title": "Legacy baseline and seed fixture",
+      "depends_on": [],
+      "checkpoint": "checkpoints/m1",
+      "exit": "seed shape 12000/900/350/45 and nop suite fails"
+    },
+    {
+      "id": "M2",
+      "title": "Idempotent ingest and DLQ quarantine",
+      "depends_on": [
+        "M1"
+      ],
+      "checkpoint": "checkpoints/m2",
+      "exit": "12900 valid and 45 DLQ rows on combined fixture"
+    },
+    {
+      "id": "M3",
+      "title": "Velocity window and AS OF label join",
+      "depends_on": [
+        "M2"
+      ],
+      "checkpoint": "checkpoints/m3",
+      "exit": "half open window counts and zero leakage"
+    },
+    {
+      "id": "M4",
+      "title": "Watermark replay parity and audit pack",
+      "depends_on": [
+        "M3"
+      ],
+      "checkpoint": "checkpoints/m4",
+      "exit": "replay digest parity, mutants, trial, sums"
+    }
+  ]
+}

@@ -1,0 +1,234 @@
+PASS test_anti_cheat.py::test_no_hardcoded_fixture_answers
+PASS test_anti_cheat.py::test_no_network_or_process_escape
+PASS test_anti_cheat.py::test_no_secret_material
+PASS test_anti_cheat.py::test_no_test_or_solution_access
+PASS test_outputs.py::test_asof_boundary_dispute_counts
+PASS test_outputs.py::test_asof_earliest_reason_wins
+FAIL test_outputs.py::test_asof_future_dispute_not_leaked
+FAIL test_outputs.py::test_asof_no_mutation_and_sorted
+FAIL test_outputs.py::test_bad_currency_quarantined
+FAIL test_outputs.py::test_bad_device_hash_quarantined
+FAIL test_outputs.py::test_bad_partition_quarantined
+FAIL test_outputs.py::test_bad_timestamp_quarantined
+FAIL test_outputs.py::test_bool_amount_quarantined
+FAIL test_outputs.py::test_dedup_same_key_keeps_one
+PASS test_outputs.py::test_digest_changes_with_amount
+PASS test_outputs.py::test_digest_changes_with_currency
+FAIL test_outputs.py::test_digest_dedup_invariant
+PASS test_outputs.py::test_digest_empty_is_sha256_of_empty_or_stable
+FAIL test_outputs.py::test_digest_order_invariant
+FAIL test_outputs.py::test_empty_event_id_quarantined
+PASS test_outputs.py::test_first_occurrence_wins
+FAIL test_outputs.py::test_full_fixture_invariants
+PASS test_outputs.py::test_full_fixture_zero_leakage
+FAIL test_outputs.py::test_huge_amount_quarantined
+FAIL test_outputs.py::test_leakage_count_detects_bad_join
+FAIL test_outputs.py::test_negative_amount_quarantined
+FAIL test_outputs.py::test_output_sorted_by_ts_then_id
+FAIL test_outputs.py::test_replay_parity_partial_vs_backfill
+FAIL test_outputs.py::test_replay_rerun_idempotent
+FAIL test_outputs.py::test_replay_respects_watermark
+PASS test_outputs.py::test_same_event_other_partition_kept
+PASS test_outputs.py::test_seed_fixture_shape_and_determinism
+FAIL test_outputs.py::test_uppercase_device_hash_quarantined
+PASS test_outputs.py::test_validate_valid_row_is_none
+FAIL test_outputs.py::test_velocity_custom_window
+FAIL test_outputs.py::test_velocity_dedups_internally
+PASS test_outputs.py::test_velocity_default_window_is_24h
+FAIL test_outputs.py::test_velocity_excludes_future
+FAIL test_outputs.py::test_velocity_ignores_poison
+PASS test_outputs.py::test_velocity_per_device_and_account
+FAIL test_outputs.py::test_velocity_window_half_open
+FAIL test_outputs.py::test_watermark_never_regresses
+FAIL test_outputs.py::test_zero_amount_quarantined
+RESULT passed=16 failed=27 elapsed_s=0.291
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 118, in test_asof_future_dispute_not_leaked
+    assert joined[0]["label"] == 0 and joined[0]["dispute_reason"] is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 138, in test_asof_no_mutation_and_sorted
+    assert [r["snapshot_id"] for r in joined] == ["s1", "s2"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 45, in test_bad_currency_quarantined
+    assert len(valid) == 1 and len(dlq) == 1 and dlq[0]["error_code"] == "bad_currency"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 65, in test_bad_device_hash_quarantined
+    assert dlq[0]["error_code"] == "bad_device_hash"
+           ~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 73, in test_bad_partition_quarantined
+    assert dlq[0]["error_code"] == "bad_partition"
+           ~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 77, in test_bad_timestamp_quarantined
+    assert dlq[0]["error_code"] == "bad_timestamp"
+           ~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 57, in test_bool_amount_quarantined
+    assert dlq[0]["error_code"] == "bad_amount"
+           ~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 29, in test_dedup_same_key_keeps_one
+    assert len(valid) == 1 and dlq == []
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 152, in test_digest_dedup_invariant
+    assert snapshot_digest(rows) == snapshot_digest(rows + rows)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 148, in test_digest_order_invariant
+    assert snapshot_digest(rows) == snapshot_digest(list(reversed(rows)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 81, in test_empty_event_id_quarantined
+    assert dlq[0]["error_code"] == "bad_event_id"
+           ~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 199, in test_full_fixture_invariants
+    assert len(valid) == 12900
+           ^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 61, in test_huge_amount_quarantined
+    assert dlq[0]["error_code"] == "amount_too_large"
+           ~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 144, in test_leakage_count_detects_bad_join
+    assert leakage_count(joined, disputes) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 49, in test_negative_amount_quarantined
+    assert dlq[0]["error_code"] == "bad_amount"
+           ~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 41, in test_output_sorted_by_ts_then_id
+    assert [r["event_id"] for r in valid] == ["e3", "e1", "e2"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 172, in test_replay_parity_partial_vs_backfill
+    assert partial["digest"] == snapshot_digest(backfill_rows)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 179, in test_replay_rerun_idempotent
+    assert first["digest"] == second["digest"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 164, in test_replay_respects_watermark
+    assert [r["event_id"] for r in result["rows"]] == ["a", "b"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 69, in test_uppercase_device_hash_quarantined
+    assert dlq[0]["error_code"] == "bad_device_hash"
+           ~~~^^^
+IndexError: list index out of range
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 108, in test_velocity_custom_window
+    assert device_velocity(rows, DEV_A, asof_ts=1000, window_seconds=100) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 99, in test_velocity_dedups_internally
+    assert device_velocity(rows, DEV_A, asof_ts=5000) == 2
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 95, in test_velocity_excludes_future
+    assert velocity_counts(rows, asof_ts=5000)[DEV_A] == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 112, in test_velocity_ignores_poison
+    assert device_velocity(rows, DEV_A, asof_ts=5000) == 1
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 91, in test_velocity_window_half_open
+    assert counts[DEV_A] == 1
+           ^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 183, in test_watermark_never_regresses
+    assert advance_watermark(5000, 3000) == 5000
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/tmp/tmp0cu54t1c/nop/audit/run_tests.py", line 38, in main
+    fn()
+  File "/tmp/tmp0cu54t1c/nop/tests/test_outputs.py", line 53, in test_zero_amount_quarantined
+    assert dlq[0]["error_code"] == "bad_amount"
+           ~~~^^^
+IndexError: list index out of range
+EXIT 1 ELAPSED_S 0.331

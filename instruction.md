@@ -1,0 +1,59 @@
+# CNP fraud ETL refactor
+
+## Failure mode first
+
+The legacy cron pipeline double counts device velocity, leaks future
+chargeback labels into feature snapshots, lets poison rows commit with
+valid rows, and produces a different snapshot digest on every replay.
+Fix the four modules under environment/pipeline. Keep every public
+function signature. Do not read tests or solution material.
+
+## Data contract
+
+One event is a mapping with event_id, partition_id, ts, amount_cents,
+currency, device_hash, and account_id. Valid currencies are USD, EUR,
+and GBP. Amounts are positive integer cents up to 100000000. A device
+hash is 64 lowercase hex characters. Partition ids are non negative
+integers. Timestamps are positive integers. Boolean values are not
+integers for this contract.
+
+## Required behavior
+
+Ingest returns valid rows and DLQ rows. Dedup key is the pair
+(event_id, partition_id). First occurrence wins. Valid rows sort by
+ts, then event_id, then partition_id. Each rejected row carries one
+error_code from this set: not_a_mapping, bad_event_id, bad_partition,
+bad_timestamp, bad_amount, amount_too_large, bad_currency,
+bad_device_hash, bad_account. Validation order follows that listing
+for amount size after amount shape.
+
+Velocity counts a trailing half open window. The lower bound instant
+is excluded. The asof instant is included. Future rows never count.
+Duplicates and poison rows never count. Default window is 86400
+seconds. Device and account variants share the same semantics.
+
+The label join is an AS OF join. A dispute labels a snapshot only
+when dispute_recorded_at is at or before feature_asof_ts. The
+earliest qualifying dispute supplies dispute_reason. Inputs stay
+unmutated. Output sorts by snapshot_id. leakage_count reports joined
+rows labeled 1 without a qualifying dispute.
+
+Replay filters valid rows to ts at or before the watermark and
+returns rows, dlq, digest, and watermark_ts. The digest is SHA 256
+over a canonical projection. Input order and duplicate rows must not
+change the digest. Any field change in a kept row must change it.
+advance_watermark never moves backwards.
+
+## Scale fixture
+
+environment/seed_cnp_events.py generates 12000 base events, 900 late
+arrivals, 350 disputes, and 45 poison rows from seed 417378. Poison
+rows split evenly across bad currency, negative amount, and bad
+device hash. A correct ingest of the combined fixture yields 12900
+valid rows and 45 DLQ rows, stable across a doubled rerun.
+
+## Out of scope
+
+No live card network. No real cardholder data. No cloud service.
+The database schema in environment/db/schema.sql mirrors the same
+keys and checks for the containerized variant.
