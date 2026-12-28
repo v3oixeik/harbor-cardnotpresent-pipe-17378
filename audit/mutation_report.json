@@ -3,7 +3,7 @@
   "killed": 35,
   "survived": 0,
   "kill_rate": 1.0,
-  "elapsed_s": 35.147,
+  "elapsed_s": 23.388,
   "results": [
     {
       "mutant": "currency_check_removed",

@@ -1,9 +1,9 @@
-partial_ingest_only: exit=1 rejected=True RESULT passed=37 failed=20 elapsed_s=0.801
-partial_label_only: exit=1 rejected=True RESULT passed=20 failed=37 elapsed_s=0.449
-skip_dlq_validation: exit=1 rejected=True RESULT passed=35 failed=22 elapsed_s=0.502
-partial_velocity_only: exit=1 rejected=True RESULT passed=20 failed=37 elapsed_s=0.508
-partial_watermark_only: exit=1 rejected=True RESULT passed=22 failed=35 elapsed_s=0.505
-constant_digest_shortcut: exit=1 rejected=True RESULT passed=53 failed=4 elapsed_s=1.024
-future_label_always_on: exit=1 rejected=True RESULT passed=54 failed=3 elapsed_s=1.003
+partial_ingest_only: exit=1 rejected=True RESULT passed=37 failed=20 elapsed_s=0.472
+partial_label_only: exit=1 rejected=True RESULT passed=20 failed=37 elapsed_s=0.287
+skip_dlq_validation: exit=1 rejected=True RESULT passed=35 failed=22 elapsed_s=0.321
+partial_velocity_only: exit=1 rejected=True RESULT passed=20 failed=37 elapsed_s=0.312
+partial_watermark_only: exit=1 rejected=True RESULT passed=22 failed=35 elapsed_s=0.315
+constant_digest_shortcut: exit=1 rejected=True RESULT passed=53 failed=4 elapsed_s=0.612
+future_label_always_on: exit=1 rejected=True RESULT passed=54 failed=3 elapsed_s=0.653
 NEGATIVE_CONTROLS rejected=7/7
-EXIT 0 ELAPSED_S 5.46
+EXIT 0 ELAPSED_S 3.493
