@@ -3,7 +3,8 @@ services:
     build: .
     cpus: 2.0
     mem_limit: 1536m
-    network_mode: none
+    networks:
+      - offline_net
     volumes:
       - ./environment:/workspace/environment
     depends_on:
@@ -18,3 +19,9 @@ services:
       - ./environment/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     cpus: 1.0
     mem_limit: 512m
+    networks:
+      - offline_net
+
+networks:
+  offline_net:
+    internal: true
