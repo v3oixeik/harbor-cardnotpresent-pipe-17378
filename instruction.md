@@ -44,6 +44,26 @@ over a canonical projection. Input order and duplicate rows must not
 change the digest. Any field change in a kept row must change it.
 advance_watermark never moves backwards.
 
+## Coupled invariants
+
+Shard merge is commutative for identical duplicates: merging partition
+shards in any order, including shards produced concurrently, yields the
+same valid rows, the same DLQ error codes, and the same digest. Row
+conservation holds on every ingest: valid rows plus DLQ rows plus
+dropped exact key duplicates equals the input count. A corrupt row
+never claims a dedup key, so a later valid row with that key is kept,
+and a corrupt duplicate never evicts an earlier valid row.
+
+Late arrivals interact with the watermark as one state machine. A row
+past the watermark is absent from replay. Advancing the watermark to
+include it makes replay equal a full backfill filtered to the new
+watermark. Attempting to move the watermark backwards is a rollback
+request and must leave the watermark, the row set, and the digest
+unchanged. Velocity and label joins read the same deduped stream: a
+late duplicate changes neither the window count nor the AS OF label,
+and a dispute recorded after feature_asof_ts labels nothing even when
+its event arrived late inside the velocity window.
+
 ## Scale fixture
 
 environment/seed_cnp_events.py generates 12000 base events, 900 late

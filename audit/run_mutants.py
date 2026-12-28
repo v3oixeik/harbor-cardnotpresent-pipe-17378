@@ -1,7 +1,7 @@
 """Semantic mutation runner.
 
 Each mutant edits one behavior in a reference patched copy and
-runs the full behavior suite in a subprocess. A mutant is killed
+runs the full behavior suite in a subprocess. A mutant is detected
 when the suite exits non zero. Writes audit/mutation_report.json.
 """
 import json
@@ -44,6 +44,13 @@ MUTANTS = [
     ("digest_drops_currency", "watermark.py", '"currency", ', ""),
     ("replay_dlq_emptied", "watermark.py", '"dlq": dlq', '"dlq": []'),
     ("digest_no_dedup", "watermark.py", "valid, _dlq = dedup_events(rows)", "valid = list(rows)"),
+    ("account_counts_wrong_field", "velocity_agg.py", 'return _counts(events, asof_ts, window_seconds, "account_id")', 'return _counts(events, asof_ts, window_seconds, "device_hash")'),
+    ("digest_drops_device", "watermark.py", '"device_hash", ', ""),
+    ("digest_drops_ts", "watermark.py", ', "ts")', ")"),
+    ("digest_drops_partition", "watermark.py", '"partition_id", ', ""),
+    ("bool_partition_allowed", "ingest.py", "isinstance(partition_id, bool) or ", ""),
+    ("bool_timestamp_allowed", "ingest.py", "isinstance(ts, bool) or ", ""),
+    ("bad_account_allowed", "ingest.py", "or not account:", "or False:"),
 ]
 
 def fresh_reference_copy(base):

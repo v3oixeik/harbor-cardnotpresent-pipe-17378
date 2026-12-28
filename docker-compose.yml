@@ -13,7 +13,7 @@ services:
     environment:
       POSTGRES_DB: cnp_pipeline
       POSTGRES_USER: pipeline
-      POSTGRES_PASSWORD: local-only-placeholder
+      POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
       - ./environment/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     cpus: 1.0

@@ -2,5 +2,12 @@
   "milestone": "M3",
   "title": "Velocity and AS OF",
   "exit": "window boundary and zero leakage verified",
-  "seed": 417378
+  "seed": 417378,
+  "replay": "audit/verify_milestones.py step M3 after reference patch",
+  "measured_keys": [
+    "window_edge_count",
+    "snapshots",
+    "labeled",
+    "leakage"
+  ]
 }

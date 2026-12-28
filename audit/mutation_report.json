@@ -1,9 +1,9 @@
 {
-  "mutants_total": 28,
-  "killed": 28,
+  "mutants_total": 35,
+  "killed": 35,
   "survived": 0,
   "kill_rate": 1.0,
-  "elapsed_s": 17.15,
+  "elapsed_s": 35.147,
   "results": [
     {
       "mutant": "currency_check_removed",
@@ -143,6 +143,41 @@
     {
       "mutant": "digest_no_dedup",
       "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "account_counts_wrong_field",
+      "file": "velocity_agg.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "digest_drops_device",
+      "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "digest_drops_ts",
+      "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "digest_drops_partition",
+      "file": "watermark.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bool_partition_allowed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bool_timestamp_allowed",
+      "file": "ingest.py",
+      "status": "killed"
+    },
+    {
+      "mutant": "bad_account_allowed",
+      "file": "ingest.py",
       "status": "killed"
     }
   ]

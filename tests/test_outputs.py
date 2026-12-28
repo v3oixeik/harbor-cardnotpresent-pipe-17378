@@ -219,3 +219,132 @@ def test_velocity_default_window_is_24h():
 
 def test_digest_changes_with_currency():
     assert snapshot_digest([ev(currency="USD")]) != snapshot_digest([ev(currency="EUR")])
+
+
+# Coupled fault, late arrival, rollback, and concurrency invariants.
+# Each test crosses at least two modules, so a single module fix fails.
+
+def test_coupled_corrupt_row_never_claims_dedup_key():
+    rows = [ev("k1", currency="XXX"), ev("k1", amount=700)]
+    valid, dlq = dedup_events(rows)
+    assert [r["amount_cents"] for r in valid] == [700]
+    assert [d["error_code"] for d in dlq] == ["bad_currency"]
+
+def test_coupled_corrupt_duplicate_never_evicts_valid():
+    rows = [ev("k1", amount=700), ev("k1", currency="XXX"), ev("k1", amount=999)]
+    valid, dlq = dedup_events(rows)
+    assert [r["amount_cents"] for r in valid] == [700]
+    assert len(dlq) == 1
+    assert len(valid) + len(dlq) + 1 == len(rows)
+
+def test_coupled_row_conservation_on_mixed_stream():
+    rows = [ev("a", ts=1000), ev("a", ts=1000), ev("b", ts=2000, currency="XXX"),
+            ev("c", ts=3000, amount=-5), ev("d", ts=4000), ev("d", ts=4000)]
+    valid, dlq = dedup_events(rows)
+    duplicates = len(rows) - len(valid) - len(dlq)
+    assert (len(valid), len(dlq), duplicates) == (2, 2, 2)
+    assert sorted(d["error_code"] for d in dlq) == ["bad_amount", "bad_currency"]
+
+def test_coupled_shard_merge_order_and_concurrency_invariant():
+    from concurrent.futures import ThreadPoolExecutor
+    shards = [
+        [ev("a", 0, 1000), ev("b", 1, 2000), ev("x", 0, 1500, currency="XXX")],
+        [ev("c", 2, 3000), ev("a", 0, 1000)],
+        [ev("d", 3, 4000, device=DEV_B), ev("b", 1, 2000)],
+    ]
+    def merge(order):
+        rows = [row for i in order for row in shards[i]]
+        valid, dlq = dedup_events(rows)
+        return valid, sorted(d["error_code"] for d in dlq), snapshot_digest(rows)
+    baseline = merge([0, 1, 2])
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        results = list(pool.map(merge, [[2, 1, 0], [1, 2, 0], [2, 0, 1]]))
+    assert all(result == baseline for result in results)
+    assert [r["event_id"] for r in baseline[0]] == ["a", "b", "c", "d"]
+
+def test_coupled_late_arrival_advance_then_rollback_attempt():
+    early = [ev("a", ts=1000), ev("b", ts=2000)]
+    late = ev("late1", ts=8000)
+    first = replay(early + [late], watermark_ts=5000)
+    assert [r["event_id"] for r in first["rows"]] == ["a", "b"]
+    advanced_to = advance_watermark(5000, 9000)
+    second = replay(early + [late], advanced_to)
+    assert [r["event_id"] for r in second["rows"]] == ["a", "b", "late1"]
+    assert second["digest"] == snapshot_digest(early + [late])
+    rolled = advance_watermark(advanced_to, 5000)
+    assert rolled == 9000
+    third = replay(early + [late], rolled)
+    assert third["digest"] == second["digest"] and third["rows"] == second["rows"]
+
+def test_coupled_late_duplicate_changes_neither_velocity_nor_label():
+    rows = [ev("a", ts=10000), ev("b", ts=10100)]
+    snaps = [{"snapshot_id": "s1", "event_id": "a", "feature_asof_ts": 10200}]
+    disputes = [{"event_id": "a", "dispute_recorded_at": 20000, "reason": "risk"}]
+    before_counts = velocity_counts(rows, asof_ts=10200)
+    before_join = asof_join(snaps, disputes)
+    doubled = rows + rows + [ev("bad", ts=10150, currency="XXX")]
+    assert velocity_counts(doubled, asof_ts=10200) == before_counts == {DEV_A: 2}
+    assert asof_join(snaps, disputes) == before_join
+    assert before_join[0]["label"] == 0
+    assert leakage_count(before_join, disputes) == 0
+
+def test_coupled_velocity_and_replay_agree_on_window_edge():
+    rows = [ev("edge_out", ts=1000), ev("edge_in", ts=1000 + 86400),
+            ev("future", ts=1000 + 86401)]
+    asof = 1000 + 86400
+    assert device_velocity(rows, DEV_A, asof_ts=asof) == 1
+    replayed = replay(rows, watermark_ts=asof)
+    assert [r["event_id"] for r in replayed["rows"]] == ["edge_out", "edge_in"]
+    assert replayed["digest"] == snapshot_digest(rows[:2])
+
+def test_coupled_account_device_count_sums_match_valid_in_window():
+    rows = [ev("a", ts=5000), ev("b", ts=5100, device=DEV_B, account="acct-2"),
+            ev("c", ts=5200, account="acct-2"), ev("c", ts=5200, account="acct-2"),
+            ev("bad", ts=5300, amount=0)]
+    by_device = velocity_counts(rows, asof_ts=6000)
+    by_account = account_counts(rows, asof_ts=6000)
+    assert sum(by_device.values()) == sum(by_account.values()) == 3
+    assert by_account == {"acct-1": 1, "acct-2": 2}
+
+def test_coupled_digest_partition_and_field_sensitivity():
+    rows = [ev("a", 0, 1000), ev("a", 1, 1000), ev("b", 0, 2000, device=DEV_B)]
+    assert snapshot_digest(rows) == snapshot_digest(list(reversed(rows)))
+    moved = [dict(r) for r in rows]
+    moved[1]["partition_id"] = 7
+    assert snapshot_digest(rows) != snapshot_digest(moved)
+    retimed = [dict(r) for r in rows]
+    retimed[0]["ts"] = 1001
+    assert snapshot_digest(rows) != snapshot_digest(retimed)
+
+def test_coupled_full_fixture_shuffled_shards_same_digest():
+    import random
+    data = generate(n_events=900, n_late=120, n_disputes=20, n_corrupt=12)
+    rows = data["events"] + data["late"] + data["corrupt"]
+    shuffled = list(rows)
+    random.Random(99).shuffle(shuffled)
+    valid_a, dlq_a = dedup_events(rows)
+    valid_b, dlq_b = dedup_events(shuffled)
+    assert valid_a == valid_b
+    assert sorted(d["error_code"] for d in dlq_a) == sorted(d["error_code"] for d in dlq_b)
+    assert snapshot_digest(rows) == snapshot_digest(shuffled + shuffled)
+
+def test_bool_partition_and_timestamp_quarantined():
+    _, dlq = dedup_events([ev(partition_id=True)])
+    assert dlq[0]["error_code"] == "bad_partition"
+    _, dlq = dedup_events([ev(ts=True)])
+    assert dlq[0]["error_code"] == "bad_timestamp"
+
+def test_bad_account_and_non_mapping_quarantined():
+    _, dlq = dedup_events([ev(account="")])
+    assert dlq[0]["error_code"] == "bad_account"
+    _, dlq = dedup_events([["not", "a", "mapping"]])
+    assert dlq[0]["error_code"] == "not_a_mapping"
+
+def test_validation_order_amount_before_currency():
+    _, dlq = dedup_events([ev(amount=-1, currency="XXX")])
+    assert dlq[0]["error_code"] == "bad_amount"
+    assert validate_event(ev(amount=100000000)) is None
+
+def test_digest_changes_with_device_and_account():
+    assert snapshot_digest([ev(device=DEV_A)]) != snapshot_digest([ev(device=DEV_B)])
+    assert snapshot_digest([ev(account="acct-1")]) != snapshot_digest([ev(account="acct-2")])

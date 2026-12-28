@@ -6,14 +6,27 @@ PASS test_outputs.py::test_asof_boundary_dispute_counts
 PASS test_outputs.py::test_asof_earliest_reason_wins
 PASS test_outputs.py::test_asof_future_dispute_not_leaked
 PASS test_outputs.py::test_asof_no_mutation_and_sorted
+PASS test_outputs.py::test_bad_account_and_non_mapping_quarantined
 PASS test_outputs.py::test_bad_currency_quarantined
 PASS test_outputs.py::test_bad_device_hash_quarantined
 PASS test_outputs.py::test_bad_partition_quarantined
 PASS test_outputs.py::test_bad_timestamp_quarantined
 PASS test_outputs.py::test_bool_amount_quarantined
+PASS test_outputs.py::test_bool_partition_and_timestamp_quarantined
+PASS test_outputs.py::test_coupled_account_device_count_sums_match_valid_in_window
+PASS test_outputs.py::test_coupled_corrupt_duplicate_never_evicts_valid
+PASS test_outputs.py::test_coupled_corrupt_row_never_claims_dedup_key
+PASS test_outputs.py::test_coupled_digest_partition_and_field_sensitivity
+PASS test_outputs.py::test_coupled_full_fixture_shuffled_shards_same_digest
+PASS test_outputs.py::test_coupled_late_arrival_advance_then_rollback_attempt
+PASS test_outputs.py::test_coupled_late_duplicate_changes_neither_velocity_nor_label
+PASS test_outputs.py::test_coupled_row_conservation_on_mixed_stream
+PASS test_outputs.py::test_coupled_shard_merge_order_and_concurrency_invariant
+PASS test_outputs.py::test_coupled_velocity_and_replay_agree_on_window_edge
 PASS test_outputs.py::test_dedup_same_key_keeps_one
 PASS test_outputs.py::test_digest_changes_with_amount
 PASS test_outputs.py::test_digest_changes_with_currency
+PASS test_outputs.py::test_digest_changes_with_device_and_account
 PASS test_outputs.py::test_digest_dedup_invariant
 PASS test_outputs.py::test_digest_empty_is_sha256_of_empty_or_stable
 PASS test_outputs.py::test_digest_order_invariant
@@ -32,6 +45,7 @@ PASS test_outputs.py::test_same_event_other_partition_kept
 PASS test_outputs.py::test_seed_fixture_shape_and_determinism
 PASS test_outputs.py::test_uppercase_device_hash_quarantined
 PASS test_outputs.py::test_validate_valid_row_is_none
+PASS test_outputs.py::test_validation_order_amount_before_currency
 PASS test_outputs.py::test_velocity_custom_window
 PASS test_outputs.py::test_velocity_dedups_internally
 PASS test_outputs.py::test_velocity_default_window_is_24h
@@ -41,5 +55,5 @@ PASS test_outputs.py::test_velocity_per_device_and_account
 PASS test_outputs.py::test_velocity_window_half_open
 PASS test_outputs.py::test_watermark_never_regresses
 PASS test_outputs.py::test_zero_amount_quarantined
-RESULT passed=43 failed=0 elapsed_s=0.548
-EXIT 0 ELAPSED_S 0.591
+RESULT passed=57 failed=0 elapsed_s=0.907
+EXIT 0 ELAPSED_S 0.961

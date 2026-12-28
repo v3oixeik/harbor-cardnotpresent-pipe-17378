@@ -11,14 +11,14 @@ invariant has a behavior test and at least one killing mutant.
 environment holds the legacy pipeline, seed generator, and schema.
 solution holds solve.sh plus reference and alternative patches.
 tests holds behavior and integrity suites. milestones and
-checkpoints hold the M1 to M4 plan and replay state. audit holds
-runners and measured logs from the last full verification.
+checkpoints hold the M1 to M4 plan and replay state. audit holds the architecture
+comparison, runners and measured logs from the last full verification.
 
 ## Verify locally
 
 Run python3 audit/verify_all.py from the repository root. It checks
-nop failure, reference pass, alternative pass, three negative
-controls, mutation kill rate, milestone replay, isolated trial,
+nop failure, reference pass, alternative pass, seven negative
+controls, mutation detection rate, milestone replay, isolated trial,
 fixture reproducibility, SPDX inventory, and compliance scan. Then
 run sha256sum -c audit/SHA256SUMS.
 

@@ -2,5 +2,13 @@
   "milestone": "M4",
   "title": "Replay and audit",
   "exit": "digest parity and full audit pack verified",
-  "seed": 417378
+  "seed": 417378,
+  "replay": "audit/verify_milestones.py step M4 after reference patch",
+  "measured_keys": [
+    "rows_kept",
+    "dlq",
+    "parity",
+    "rollback_held",
+    "rerun_digest_same"
+  ]
 }
