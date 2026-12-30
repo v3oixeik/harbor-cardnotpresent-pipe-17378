@@ -83,3 +83,31 @@ valid rows and 45 DLQ rows, stable across a doubled rerun.
 No live payment network. No real customer data. No cloud service.
 The database schema in environment/db/schema.sql mirrors the same
 keys and checks for the containerized variant.
+
+
+## Live infrastructure contract
+
+The pipeline runs against real infrastructure. The database
+module uses pg8000.dbapi when PGHOST is set, and the cache
+module uses redis.Redis when REDIS_HOST is set. The HTTP
+module serves real TCP traffic through ThreadingHTTPServer.
+GET /health runs SELECT 1 against Postgres and PING against
+Redis. POST /events runs the pipeline entry and returns its
+summary. No stage uses a hand built protocol byte stream
+and no stage pretends a local mapping is a database.
+
+Compose defines five services on one internal bridge network.
+db is postgres:16.4-alpine with a pg_isready health check.
+cache is redis:7.2-alpine with a redis-cli ping health check.
+api is the real HTTP service on port 8080 with a /health
+health check. solve mounts only the starting source and runs
+the agent path. verify depends on db, cache, and api being
+healthy, sets PGHOST=db, REDIS_HOST=cache,
+API_BASE_URL=http://api:8080, and REQUIRE_LIVE_INFRA=1, and
+runs the full suite including live integration tests.
+
+The Dockerfile installs pg8000==1.31.2 and redis==5.2.1 from
+requirements.lock. The image packs requirements.lock, the
+starting business source, db/init, fixtures, and
+instruction.md only. Tests, solution, checkpoints, audit,
+and verification material stay outside the image.

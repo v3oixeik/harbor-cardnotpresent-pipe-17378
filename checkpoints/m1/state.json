@@ -3,12 +3,13 @@
   "title": "Legacy baseline",
   "exit": "nop suite fails; seed counts fixed",
   "seed": 417378,
-  "replay": "audit/verify_milestones.py step M1 on legacy baseline",
+  "replay": "audit/verify_milestones.py step M1 on legacy baseline via checkpoints/m1/check.py",
   "measured_keys": [
     "events",
     "late",
     "disputes",
     "corrupt",
     "fixture_digest"
-  ]
+  ],
+  "script": "verify.sh"
 }

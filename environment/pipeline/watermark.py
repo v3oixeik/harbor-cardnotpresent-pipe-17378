@@ -1,4 +1,4 @@
-"""Legacy watermark replay. Known flaws are the task."""
+"""Watermark replay and snapshot digest."""
 import hashlib
 import json
 from .ingest import dedup_events

@@ -1,4 +1,4 @@
-"""Legacy label join. Known flaws are the task."""
+"""Dispute label join for feature snapshots."""
 
 def asof_join(snapshots, disputes):
     out = []

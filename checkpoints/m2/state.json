@@ -3,12 +3,13 @@
   "title": "Ingest and DLQ",
   "exit": "dedup key and 45 row DLQ verified",
   "seed": 417378,
-  "replay": "audit/verify_milestones.py step M2 after reference patch",
+  "replay": "audit/verify_milestones.py step M2 after reference patch via checkpoints/m2/check.py",
   "measured_keys": [
     "valid",
     "dlq",
     "codes",
     "doubled_valid",
     "conservation"
-  ]
+  ],
+  "script": "verify.sh"
 }

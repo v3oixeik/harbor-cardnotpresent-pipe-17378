@@ -1,79 +1,67 @@
 {
-  "dag_acyclic": true,
-  "topological_order": [
+  "order": [
     "M1",
     "M2",
     "M3",
     "M4"
   ],
-  "checkpoints_replayed": [
-    "m1",
-    "m2",
-    "m3",
-    "m4"
-  ],
-  "trace_entries": 4,
-  "steps": [
-    {
-      "milestone": "M1",
-      "baseline": "legacy",
+  "steps": {
+    "M1": {
       "exit_code": 0,
-      "duration_ms": 145.3,
+      "duration_ms": 198.3,
       "measured": {
-        "events": 12000,
-        "late": 900,
-        "disputes": 350,
         "corrupt": 45,
-        "fixture_digest": "4b3179578092c0dabf37527a46bf149966516204bbcfd9e762d6226dc7f0e4a1"
+        "disputes": 350,
+        "events": 12000,
+        "fixture_digest": "4b3179578092c0dabf37527a46bf149966516204bbcfd9e762d6226dc7f0e4a1",
+        "late": 900,
+        "milestone": "M1"
       },
       "stderr_tail": ""
     },
-    {
-      "milestone": "M2",
-      "baseline": "reference_patch",
+    "M2": {
       "exit_code": 0,
-      "duration_ms": 168.1,
+      "duration_ms": 244.4,
       "measured": {
-        "valid": 12900,
-        "dlq": 45,
         "codes": {
-          "bad_currency": 15,
           "bad_amount": 15,
+          "bad_currency": 15,
           "bad_device_hash": 15
         },
+        "conservation": 12945,
+        "dlq": 45,
         "doubled_valid": 12900,
-        "conservation": 12945
+        "milestone": "M2",
+        "valid": 12900
       },
       "stderr_tail": ""
     },
-    {
-      "milestone": "M3",
-      "baseline": "reference_patch",
+    "M3": {
       "exit_code": 0,
-      "duration_ms": 89.3,
+      "duration_ms": 121.4,
       "measured": {
-        "window_edge_count": 1,
-        "snapshots": 2000,
         "labeled": 65,
-        "leakage": 0
+        "leakage": 0,
+        "milestone": "M3",
+        "snapshots": 2000,
+        "window_edge_count": 1
       },
       "stderr_tail": ""
     },
-    {
-      "milestone": "M4",
-      "baseline": "reference_patch",
+    "M4": {
       "exit_code": 0,
-      "duration_ms": 50.0,
+      "duration_ms": 79.1,
       "measured": {
-        "watermark": 1700259200,
-        "rows_kept": 338,
         "dlq": 9,
+        "milestone": "M4",
         "parity": true,
+        "rerun_digest_same": true,
         "rollback_held": true,
-        "rerun_digest_same": true
+        "rows_kept": 338,
+        "watermark": 1700259200
       },
       "stderr_tail": ""
     }
-  ],
-  "elapsed_s": 0.478
+  },
+  "elapsed_s": 0.679
 }

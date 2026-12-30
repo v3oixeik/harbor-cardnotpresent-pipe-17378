@@ -3,6 +3,7 @@ title: CNP dispute and device velocity ETL refactor
 category: B4 data pipeline refactor
 difficulty: expert
 domain: risk and anti risk
+version: 3.0.0
 timeout_seconds: 14400
 resources:
   cpus: 2
@@ -10,7 +11,7 @@ resources:
 environment:
   dockerfile: Dockerfile
   compose: docker-compose.yml
-  network: none
+  network: internal
   withheld_from_agent:
     - tests
     - solution
@@ -18,5 +19,6 @@ environment:
     - audit
 verification:
   command: python3 audit/verify_all.py
+  live_command: docker compose run --rm verify
   oracle: solution/solve.sh
 license: MIT

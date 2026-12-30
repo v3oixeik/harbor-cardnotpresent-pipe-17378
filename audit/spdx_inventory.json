@@ -8,49 +8,43 @@
     },
     {
       "name": "postgres",
-      "version": "16",
+      "version": "16.4",
       "license": "PostgreSQL",
       "use": "database image"
     },
     {
-      "name": "pydantic",
-      "version": "2.10.3",
-      "license": "MIT",
-      "use": "container dependency"
-    },
-    {
-      "name": "sqlalchemy",
-      "version": "2.0.36",
-      "license": "MIT",
-      "use": "container dependency"
+      "name": "redis-server",
+      "version": "7.2",
+      "license": "RSALv2",
+      "use": "cache image"
     },
     {
       "name": "pg8000",
       "version": "1.31.2",
       "license": "BSD-3-Clause",
-      "use": "container dependency"
+      "use": "direct database driver"
     },
     {
-      "name": "pyyaml",
-      "version": "6.0.2",
+      "name": "redis",
+      "version": "5.2.1",
       "license": "MIT",
-      "use": "container dependency"
+      "use": "direct cache client"
     },
     {
-      "name": "pytest",
-      "version": "8.3.4",
-      "license": "MIT",
-      "use": "container test runner"
+      "name": "scramp",
+      "version": "resolved by pip",
+      "license": "MIT-0",
+      "use": "transitive dependency of pg8000"
     },
     {
-      "name": "ruff",
-      "version": "0.8.4",
+      "name": "asn1crypto",
+      "version": "resolved by pip",
       "license": "MIT",
-      "use": "container linter"
+      "use": "transitive dependency of scramp"
     },
     {
       "name": "this package",
-      "version": "1.0.0",
+      "version": "3.0.0",
       "license": "MIT",
       "use": "original code and fixtures"
     }

@@ -89,7 +89,7 @@ def main():
     }
     (ROOT / "audit/mutation_report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({k: report[k] for k in ("mutants_total", "killed", "survived", "kill_rate", "elapsed_s")}))
-    return 0 if report["kill_rate"] >= 0.85 else 1
+    return 0 if report["kill_rate"] >= 0.95 else 1
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -32,7 +32,7 @@
         "M3"
       ],
       "checkpoint": "checkpoints/m4",
-      "exit": "replay digest parity, mutants, trial, sums"
+      "exit": "replay digest parity, mutants, live compose, sums"
     }
   ]
 }

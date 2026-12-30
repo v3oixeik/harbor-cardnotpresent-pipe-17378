@@ -1,7 +1,7 @@
 --- a/environment/pipeline/ingest.py
 +++ b/environment/pipeline/ingest.py
 @@ -1,8 +1,35 @@
--"""Legacy ingest. Known flaws are the task."""
+-"""Ingest stage for card-not-present risk events."""
 -VALID_CURRENCIES = {"USD", "EUR", "GBP"}
 +"""Alternative ingest built on keyed dict accumulation."""
 +VALID_CURRENCIES = frozenset(("EUR", "GBP", "USD"))
@@ -42,7 +42,7 @@
 --- a/environment/pipeline/label_join.py
 +++ b/environment/pipeline/label_join.py
 @@ -1,19 +1,30 @@
--"""Legacy label join. Known flaws are the task."""
+-"""Dispute label join for feature snapshots."""
 +"""Alternative AS OF join using per event sorted dispute times."""
 +from bisect import bisect_right
 +from collections import defaultdict
@@ -86,7 +86,7 @@
 --- a/environment/pipeline/velocity_agg.py
 +++ b/environment/pipeline/velocity_agg.py
 @@ -1,18 +1,26 @@
--"""Legacy velocity aggregation. Known flaws are the task."""
+-"""Velocity aggregation over trailing windows."""
 +"""Alternative velocity using sorted timestamps and bisect."""
 +from bisect import bisect_left, bisect_right
 +from collections import defaultdict
@@ -126,7 +126,7 @@
 --- a/environment/pipeline/watermark.py
 +++ b/environment/pipeline/watermark.py
 @@ -1,16 +1,25 @@
--"""Legacy watermark replay. Known flaws are the task."""
+-"""Watermark replay and snapshot digest."""
 +"""Alternative replay digest via incremental tuple hashing."""
  import hashlib
 -import json

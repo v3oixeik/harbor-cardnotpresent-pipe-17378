@@ -1,7 +1,7 @@
 --- a/environment/pipeline/ingest.py
 +++ b/environment/pipeline/ingest.py
 @@ -1,8 +1,55 @@
--"""Legacy ingest. Known flaws are the task."""
+-"""Ingest stage for card-not-present risk events."""
 +"""Idempotent ingest with atomic corrupt row quarantine.
 +
 +Invariant: one output row per (event_id, partition_id) key.
@@ -61,7 +61,7 @@
 --- a/environment/pipeline/label_join.py
 +++ b/environment/pipeline/label_join.py
 @@ -1,19 +1,34 @@
--"""Legacy label join. Known flaws are the task."""
+-"""Dispute label join for feature snapshots."""
 +"""AS OF label join with zero future label leakage.
 +
 +A dispute may label a snapshot only when it was recorded at or
@@ -108,7 +108,7 @@
 --- a/environment/pipeline/velocity_agg.py
 +++ b/environment/pipeline/velocity_agg.py
 @@ -1,18 +1,25 @@
--"""Legacy velocity aggregation. Known flaws are the task."""
+-"""Velocity aggregation over trailing windows."""
 +"""Trailing window velocity with internal dedup.
 +
 +Window semantics are half open: asof minus window is excluded.
@@ -147,7 +147,7 @@
 --- a/environment/pipeline/watermark.py
 +++ b/environment/pipeline/watermark.py
 @@ -1,16 +1,34 @@
--"""Legacy watermark replay. Known flaws are the task."""
+-"""Watermark replay and snapshot digest."""
 +"""Watermarked replay with canonical snapshot digest.
 +
 +Replay parity invariant: a partial window replay and a full

@@ -1,0 +1,20 @@
+[
+  {
+    "event_id": "sample-1",
+    "partition_id": 0,
+    "ts": 1700001000,
+    "amount_cents": 1200,
+    "currency": "USD",
+    "device_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "account_id": "acct-sample-1"
+  },
+  {
+    "event_id": "sample-2",
+    "partition_id": 1,
+    "ts": 1700002000,
+    "amount_cents": 3400,
+    "currency": "EUR",
+    "device_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "account_id": "acct-sample-2"
+  }
+]

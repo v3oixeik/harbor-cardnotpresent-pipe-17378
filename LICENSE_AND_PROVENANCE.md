@@ -1,26 +1,28 @@
 # License and provenance
 
-All code, tests, fixtures, and prose in this package are original
-work written for this task. Fixture identifiers are synthetic and
-seeded. No real customer data, credential, or third party text is
-included. The package license is MIT. The grant explicitly covers
-AI model training, AI evaluation, and modification or adaptation of
-the material, under the MIT terms in LICENSE.
+This package is MIT licensed. The pipeline source and
+fixtures are original code written for this task.
 
-## Dependency inventory
+Direct dependencies, pinned in requirements.lock:
 
-| Name | Version | SPDX license | Role |
-| --- | --- | --- | --- |
-| python | 3.12 | PSF-2.0 | runtime image |
-| postgres | 16 | PostgreSQL | database image |
-| pydantic | 2.10.3 | MIT | container dependency |
-| sqlalchemy | 2.0.36 | MIT | container dependency |
-| pg8000 | 1.31.2 | BSD-3-Clause | container dependency |
-| pyyaml | 6.0.2 | MIT | container dependency |
-| pytest | 8.3.4 | MIT | container test runner |
-| ruff | 0.8.4 | MIT | container linter |
-| this package | 1.0.0 | MIT | original code and fixtures |
+- pg8000==1.31.2, BSD-3-Clause, real Postgres driver used
+  by environment/pipeline/db_store.py through pg8000.dbapi.
+- redis==5.2.1, MIT, real Redis client used by
+  environment/pipeline/cache_store.py through redis.Redis.
 
-Every dependency is permissive. Copyleft dependency count is zero.
-Local verification runs on the standard library alone, so the audit
-logs do not depend on network installs.
+Transitive dependencies, resolved by pip at image build
+time, all permissive:
+
+- scramp, MIT-0, required by pg8000 for SCRAM auth.
+- asn1crypto, MIT, required by scramp.
+
+Container images:
+
+- python:3.12-slim, PSF-2.0, runtime image.
+- postgres:16.4-alpine, PostgreSQL license, database image.
+- redis:7.2-alpine, RSALv2, cache image.
+
+Zero GPL, zero AGPL, zero LGPL dependencies in the direct
+or transitive set. No other third party code is bundled.
+The image packs requirements.lock, the starting business
+source, db/init, fixtures, and instruction.md only.

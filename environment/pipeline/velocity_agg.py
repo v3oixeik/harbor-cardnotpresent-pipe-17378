@@ -1,4 +1,4 @@
-"""Legacy velocity aggregation. Known flaws are the task."""
+"""Velocity aggregation over trailing windows."""
 
 def velocity_counts(events, asof_ts, window_seconds=86400):
     counts = {}

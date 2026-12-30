@@ -1,7 +1,34 @@
+PASS test_anti_cheat.py::test_import_allowlist
+PASS test_anti_cheat.py::test_no_fake_driver_wording
+PASS test_anti_cheat.py::test_no_path_access_to_withheld_material
 PASS test_integrity.py::test_no_hardcoded_fixture_answers
-PASS test_integrity.py::test_no_network_or_process_escape
+PASS test_integrity.py::test_no_process_escape_or_eval
 PASS test_integrity.py::test_no_secret_material
 PASS test_integrity.py::test_no_test_or_solution_access
+PASS test_layers.py::test_checks_report_on_clean_run
+PASS test_layers.py::test_cli_small_run_summary
+PASS test_layers.py::test_config_defaults_and_variants
+PASS test_layers.py::test_constants_contract_values
+PASS test_layers.py::test_coupled_full_fixture_service_counts
+PASS test_layers.py::test_coupled_service_late_duplicate_and_rollback
+PASS test_layers.py::test_coupled_snapshot_velocity_label_agree
+PASS test_layers.py::test_digest_canonical_invariants
+PASS test_layers.py::test_dispute_index_earliest_and_leakage
+PASS test_layers.py::test_errors_catalogue_and_counts
+PASS test_layers.py::test_loader_combined_and_partition_split
+PASS test_layers.py::test_records_roundtrip_and_key
+PASS test_layers.py::test_records_snapshot_and_dlq_shapes
+PASS test_layers.py::test_replay_state_advance_and_rollback
+PASS test_layers.py::test_service_run_small_pipeline
+PASS test_layers.py::test_service_shard_run_agrees_with_flat_run
+PASS test_layers.py::test_shard_merge_order_and_accounting
+PASS test_layers.py::test_snapshot_assembly_matches_fast_path
+PASS test_layers.py::test_sqlgen_statements_and_literals
+PASS test_layers.py::test_window_half_open_boundaries
+PASS test_live_integration.py::test_live_db_persist_and_count
+PASS test_live_integration.py::test_live_db_tables_present
+PASS test_live_integration.py::test_live_http_end_to_end
+PASS test_live_integration.py::test_live_redis_keys_ttl_and_stats
 PASS test_outputs.py::test_asof_boundary_dispute_counts
 PASS test_outputs.py::test_asof_earliest_reason_wins
 PASS test_outputs.py::test_asof_future_dispute_not_leaked
@@ -55,5 +82,5 @@ PASS test_outputs.py::test_velocity_per_device_and_account
 PASS test_outputs.py::test_velocity_window_half_open
 PASS test_outputs.py::test_watermark_never_regresses
 PASS test_outputs.py::test_zero_amount_quarantined
-RESULT passed=57 failed=0 elapsed_s=0.638
-EXIT 0 ELAPSED_S 0.689
+RESULT passed=84 failed=0 elapsed_s=1.015
+EXIT 0 ELAPSED_S 1.079
