@@ -1,0 +1,421 @@
+diff --git a/environment/pipeline/digest.py b/environment/pipeline/digest.py
+index a08971b..8ddd06b 100644
+--- a/environment/pipeline/digest.py
++++ b/environment/pipeline/digest.py
+@@ -1,15 +1,4 @@
+-"""Canonical digest helpers for snapshot rows.
+-
+-A digest must be stable under input order and duplication,
+-and sensitive to every field in a kept row. This module
+-defines the canonical projection once: dedup with the ingest
+-rules, project the seven digest fields, sort by event key,
+-and render one compact JSON line per row. The hash is SHA 256
+-over the newline joined lines, with the empty set hashing to
+-the SHA 256 of an empty string. Callers that need a digest
+-use this module, so two stages can never disagree about the
+-canonical form they hashed.
+-"""
++"""Canonical SHA-256 digests for deduplicated event projections."""
+ 
+ import hashlib
+ import json
+@@ -36,19 +25,11 @@ def canonical_lines(rows):
+ 
+ def canonical_digest(rows):
+     lines = canonical_lines(rows)
+-    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
++    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+ 
+ 
+ def digest_of_projected(projected_rows):
+-    ordered = sorted(
+-        (dict(row) for row in projected_rows),
+-        key=lambda r: (r["event_id"], r["partition_id"]),
+-    )
+-    lines = [
+-        json.dumps(row, sort_keys=True, separators=(",", ":"))
+-        for row in ordered
+-    ]
+-    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
++    return canonical_digest(projected_rows)
+ 
+ 
+ def digests_match(left_rows, right_rows):
+@@ -56,11 +37,12 @@ def digests_match(left_rows, right_rows):
+ 
+ 
+ def digest_changes_on_field(rows, field, new_value):
+-    if not rows:
++    original = list(rows)
++    if not original:
+         return False
+-    changed = [dict(row) for row in rows]
++    changed = [dict(row) for row in original]
+     changed[0][field] = new_value
+-    return canonical_digest(rows) != canonical_digest(changed)
++    return canonical_digest(original) != canonical_digest(changed)
+ 
+ 
+ def empty_digest():
+diff --git a/environment/pipeline/ingest.py b/environment/pipeline/ingest.py
+index 1527c20..6f10a1b 100644
+--- a/environment/pipeline/ingest.py
++++ b/environment/pipeline/ingest.py
+@@ -1,8 +1,79 @@
+-"""Ingest stage for card-not-present risk events."""
+-VALID_CURRENCIES = {"USD", "EUR", "GBP"}
++"""Validate events, quarantine rejected rows, and deduplicate valid events."""
++
++from collections.abc import Mapping
++
++from .constants import (
++    DEVICE_HASH_ALPHABET,
++    DEVICE_HASH_LENGTH,
++    MAX_AMOUNT_CENTS,
++    MIN_AMOUNT_CENTS,
++    MIN_PARTITION_ID,
++    MIN_TIMESTAMP,
++    VALID_CURRENCIES,
++)
++
++
++def _is_integer(value):
++    return isinstance(value, int) and not isinstance(value, bool)
++
+ 
+ def validate_event(event):
++    """Return the first applicable error code, or None for a valid event."""
++    if not isinstance(event, Mapping):
++        return "not_a_mapping"
++
++    event_id = event.get("event_id")
++    if not isinstance(event_id, str) or not event_id:
++        return "bad_event_id"
++
++    partition_id = event.get("partition_id")
++    if not _is_integer(partition_id) or partition_id < MIN_PARTITION_ID:
++        return "bad_partition"
++
++    ts = event.get("ts")
++    if not _is_integer(ts) or ts < MIN_TIMESTAMP:
++        return "bad_timestamp"
++
++    amount = event.get("amount_cents")
++    if not _is_integer(amount) or amount < MIN_AMOUNT_CENTS:
++        return "bad_amount"
++    if amount > MAX_AMOUNT_CENTS:
++        return "amount_too_large"
++
++    currency = event.get("currency")
++    if not isinstance(currency, str) or currency not in VALID_CURRENCIES:
++        return "bad_currency"
++
++    device_hash = event.get("device_hash")
++    if (not isinstance(device_hash, str)
++            or len(device_hash) != DEVICE_HASH_LENGTH
++            or any(char not in DEVICE_HASH_ALPHABET for char in device_hash)):
++        return "bad_device_hash"
++
++    account_id = event.get("account_id")
++    if not isinstance(account_id, str) or not account_id:
++        return "bad_account"
++
+     return None
+ 
++
+ def dedup_events(events):
+-    return list(events), []
++    """Return sorted valid events and rejected rows in encounter order."""
++    valid = []
++    dlq = []
++    seen = set()
++
++    for event in events:
++        error_code = validate_event(event)
++        if error_code is not None:
++            dlq.append({"event": event, "error_code": error_code})
++            continue
++
++        key = (event["event_id"], event["partition_id"])
++        if key in seen:
++            continue
++        seen.add(key)
++        valid.append(dict(event))
++
++    valid.sort(key=lambda row: (row["ts"], row["event_id"], row["partition_id"]))
++    return valid, dlq
+diff --git a/environment/pipeline/label_join.py b/environment/pipeline/label_join.py
+index e379f25..f5efbb3 100644
+--- a/environment/pipeline/label_join.py
++++ b/environment/pipeline/label_join.py
+@@ -1,19 +1,22 @@
+ """Dispute label join for feature snapshots."""
+ 
++from .dispute_index import build_dispute_index, count_leakage
++
++
+ def asof_join(snapshots, disputes):
++    index = build_dispute_index(disputes)
+     out = []
+     for snap in snapshots:
+-        label = 0
+-        reason = None
+-        for dispute in disputes:
+-            if dispute["event_id"] == snap["event_id"]:
+-                label = 1
+-                reason = dispute.get("reason")
++        dispute = index.earliest_qualifying(
++            snap["event_id"], snap["feature_asof_ts"])
+         row = dict(snap)
+-        row["label"] = label
+-        row["dispute_reason"] = reason
++        row["label"] = int(dispute is not None)
++        row["dispute_reason"] = (
++            dispute.get("reason") if dispute is not None else None
++        )
+         out.append(row)
+-    return out
++    return sorted(out, key=lambda row: row["snapshot_id"])
++
+ 
+ def leakage_count(joined, disputes):
+-    return 0
++    return count_leakage(joined, disputes)
+diff --git a/environment/pipeline/records.py b/environment/pipeline/records.py
+index 49d4563..e03c5f9 100644
+--- a/environment/pipeline/records.py
++++ b/environment/pipeline/records.py
+@@ -1,12 +1,6 @@
+-"""Typed record shapes for events, snapshots, and DLQ rows.
++"""Typed record shapes for events, snapshots, and DLQ rows."""
+ 
+-Mappings flow through the pipeline as plain dicts at module
+-boundaries, because the public functions keep dict signatures.
+-These helpers give callers a typed view for construction and
+-inspection without changing the wire shape. A record built here
+-is always a fresh dict, so callers never share mutable state
+-with the object they handed in.
+-"""
++from collections.abc import Mapping
+ 
+ from .constants import DIGEST_FIELDS, ERROR_CODES, EVENT_FIELDS
+ 
+@@ -103,7 +97,7 @@ class SnapshotRecord:
+ 
+ class DlqRecord:
+     def __init__(self, event, error_code):
+-        if error_code not in ERROR_CODES:
++        if not isinstance(error_code, str) or error_code not in ERROR_CODES:
+             raise ValueError("unknown error code: %r" % (error_code,))
+         self.event = event
+         self.error_code = error_code
+@@ -133,5 +127,5 @@ def sort_events(rows):
+ 
+ 
+ def is_event_mapping(value):
+-    return isinstance(value, dict) and all(
++    return isinstance(value, Mapping) and all(
+         field in value for field in EVENT_FIELDS)
+diff --git a/environment/pipeline/snapshot.py b/environment/pipeline/snapshot.py
+index 3895d75..35f2369 100644
+--- a/environment/pipeline/snapshot.py
++++ b/environment/pipeline/snapshot.py
+@@ -1,22 +1,12 @@
+-"""Feature snapshot assembly from deduped events.
+-
+-A snapshot is one row per event, taken at an asof instant
+-derived from the event timestamp plus a lead. Each snapshot
+-carries the device and account velocity inside the trailing
+-window ending at that asof instant, plus the AS OF dispute
+-label for the same instant. Assembly reads the deduped stream
+-once per stage through the shared velocity and label modules,
+-so velocity and labels always describe the same rows. Output
+-rows are sorted by snapshot_id, and input rows are not mutated.
+-"""
++"""Build point-in-time snapshots from a shared deduplicated event stream."""
+ 
+ from bisect import bisect_right
+ 
+ from .constants import SNAPSHOT_PREFIX
+-from .dispute_index import DisputeIndex
++from .ingest import dedup_events
+ from .label_join import asof_join
+ from .records import SnapshotRecord
+-from .window import in_window
++from .window import window_bounds
+ 
+ 
+ def snapshot_id_for(event):
+@@ -33,33 +23,36 @@ def _sorted_buckets(valid_rows, field):
+ 
+ 
+ def _count_in_bucket(bucket, asof, window_seconds):
+-    if bucket is None:
++    low, high = window_bounds(asof, window_seconds)
++    if not bucket:
+         return 0
+-    high = bisect_right(bucket, asof)
+-    low = bisect_right(bucket, asof - window_seconds)
+-    return high - low
++    return bisect_right(bucket, high) - bisect_right(bucket, low)
+ 
+ 
+ def build_snapshots(valid_rows, disputes, config):
+-    if not valid_rows:
++    rows, _dlq = dedup_events(valid_rows)
++    if not rows:
+         return []
+-    device_buckets = _sorted_buckets(valid_rows, "device_hash")
+-    account_buckets = _sorted_buckets(valid_rows, "account_id")
++
++    device_buckets = _sorted_buckets(rows, "device_hash")
++    account_buckets = _sorted_buckets(rows, "account_id")
+     raw = []
+-    for row in valid_rows:
++    for row in rows:
+         raw.append({
+             "snapshot_id": snapshot_id_for(row),
+             "event_id": row["event_id"],
+             "feature_asof_ts": config.snapshot_asof_for(row["ts"]),
+         })
++
+     joined = asof_join(raw, disputes)
+-    labeled = {row["event_id"]: row for row in joined}
++    labeled = {row["snapshot_id"]: row for row in joined}
+     snapshots = []
+-    for row in valid_rows:
+-        asof = config.snapshot_asof_for(row["ts"])
+-        label_row = labeled.get(row["event_id"], {})
++    for row, feature in zip(rows, raw):
++        snapshot_id = feature["snapshot_id"]
++        asof = feature["feature_asof_ts"]
++        label_row = labeled.get(snapshot_id, {})
+         snapshots.append({
+-            "snapshot_id": snapshot_id_for(row),
++            "snapshot_id": snapshot_id,
+             "event_id": row["event_id"],
+             "feature_asof_ts": asof,
+             "device_velocity_24h": _count_in_bucket(
+@@ -74,32 +67,7 @@ def build_snapshots(valid_rows, disputes, config):
+ 
+ 
+ def build_snapshots_fast(valid_rows, disputes, config):
+-    index = DisputeIndex(disputes)
+-    snapshots = []
+-    for row in valid_rows:
+-        asof = config.snapshot_asof_for(row["ts"])
+-        device = sum(
+-            1 for other in valid_rows
+-            if other["device_hash"] == row["device_hash"]
+-            and in_window(other["ts"], asof, config.window_seconds)
+-        )
+-        account = sum(
+-            1 for other in valid_rows
+-            if other["account_id"] == row["account_id"]
+-            and in_window(other["ts"], asof, config.window_seconds)
+-        )
+-        found = index.earliest_qualifying(row["event_id"], asof)
+-        snapshots.append({
+-            "snapshot_id": snapshot_id_for(row),
+-            "event_id": row["event_id"],
+-            "feature_asof_ts": asof,
+-            "device_velocity_24h": device,
+-            "account_velocity_24h": account,
+-            "label": 1 if found is not None else 0,
+-            "dispute_reason": found.get("reason") if found is not None else None,
+-        })
+-    snapshots.sort(key=lambda r: r["snapshot_id"])
+-    return snapshots
++    return build_snapshots(valid_rows, disputes, config)
+ 
+ 
+ def snapshot_records(valid_rows, disputes, config):
+diff --git a/environment/pipeline/window.py b/environment/pipeline/window.py
+index 829da52..bc68ba9 100644
+--- a/environment/pipeline/window.py
++++ b/environment/pipeline/window.py
+@@ -1,14 +1,7 @@
+-"""Trailing window arithmetic for velocity counts.
+-
+-The window is half open. For an asof instant A and a width W,
+-the counted interval is (A minus W, A]. The lower bound instant
+-is excluded and the asof instant itself is included. These
+-helpers are the only place that arithmetic lives, so velocity
+-counting, snapshot building, and replay checks all agree on
+-what counts as inside the window. All functions are pure.
+-"""
++"""Trailing half-open window arithmetic and event velocity counts."""
+ 
+ from .constants import DEFAULT_WINDOW_SECONDS
++from .ingest import dedup_events
+ 
+ 
+ def window_bounds(asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+@@ -25,18 +18,21 @@ def window_start(asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+     return window_bounds(asof_ts, window_seconds)[0]
+ 
+ 
++def _valid_timestamp(value):
++    return isinstance(value, int) and not isinstance(value, bool) and value > 0
++
++
+ def in_window(event_ts, asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+     low, high = window_bounds(asof_ts, window_seconds)
+-    return low < event_ts <= high
++    return _valid_timestamp(event_ts) and low < event_ts <= high
+ 
+ 
+ def count_in_window(timestamps, asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+     low, high = window_bounds(asof_ts, window_seconds)
+-    total = 0
+-    for stamp in timestamps:
+-        if low < stamp <= high:
+-            total += 1
+-    return total
++    return sum(
++        1 for stamp in timestamps
++        if _valid_timestamp(stamp) and low < stamp <= high
++    )
+ 
+ 
+ def split_by_window(rows, asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+@@ -52,9 +48,11 @@ def split_by_window(rows, asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+ 
+ def window_counts_by_key(rows, asof_ts, key_field,
+                          window_seconds=DEFAULT_WINDOW_SECONDS):
++    low, high = window_bounds(asof_ts, window_seconds)
++    valid, _dlq = dedup_events(rows)
+     counts = {}
+-    for row in rows:
+-        if in_window(row["ts"], asof_ts, window_seconds):
++    for row in valid:
++        if low < row["ts"] <= high:
+             key = row[key_field]
+             counts[key] = counts.get(key, 0) + 1
+     return counts
+@@ -63,14 +61,14 @@ def window_counts_by_key(rows, asof_ts, key_field,
+ def earliest_in_window(rows, asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+     inside, _ = split_by_window(rows, asof_ts, window_seconds)
+     if not inside:
+-        return None  # empty window has no earliest stamp
++        return None
+     return min(row["ts"] for row in inside)
+ 
+ 
+ def latest_in_window(rows, asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+     inside, _ = split_by_window(rows, asof_ts, window_seconds)
+     if not inside:
+-        return None  # empty window has no latest stamp
++        return None
+     return max(row["ts"] for row in inside)
+ 
+ 
+@@ -82,6 +80,6 @@ def window_summary(rows, asof_ts, window_seconds=DEFAULT_WINDOW_SECONDS):
+         "window_start": window_bounds(asof_ts, window_seconds)[0],
+         "inside": len(inside),
+         "outside": len(outside),
+-        "earliest_inside": earliest_in_window(rows, asof_ts, window_seconds),
+-        "latest_inside": latest_in_window(rows, asof_ts, window_seconds),
++        "earliest_inside": min((row["ts"] for row in inside), default=None),
++        "latest_inside": max((row["ts"] for row in inside), default=None),
+     }

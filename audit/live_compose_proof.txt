@@ -1,0 +1,66 @@
+# Live Docker Verification Proof (#17378 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'pipeline', 'entries': ['cli', 'http_service', 'service'], 'total_modules': 23, 'reachable_count': 23, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.432
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+main
+    fn()
+  File "/workspace/tests/test_outputs.py", line 183, in test_watermark_never_regresses
+    assert advance_watermark(5000, 3000) == 5000
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "/workspace/audit/run_tests.py", line 38, in main
+    fn()
+  File "/workspace/tests/test_outputs.py", line 53, in test_zero_amount_quarantined
+    assert dlq[0]["error_code"] == "bad_amount"
+           ~~~^^^
+IndexError: list index out of range
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+5
+245
+- live_redis_proof:
+4
+total_commands_processed:120
+keyspace_hits:2
+keyspace_misses:0
+- tail:
+live17378oracle-db-1 Healthy 
+ Image v3live17378oracle-verify Building 
+ Image v3live17378oracle-verify Built 
+ Container v3live17378oracle-cache-1 Waiting 
+ Container v3live17378oracle-api-1 Waiting 
+ Container v3live17378oracle-db-1 Waiting 
+ Container v3live17378oracle-db-1 Healthy 
+ Container v3live17378oracle-cache-1 Healthy 
+ Container v3live17378oracle-api-1 Healthy 
+ Container v3live17378oracle-verify-run-419e5356637d Creating 
+ Container v3live17378oracle-verify-run-419e5356637d Created
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+lt-db-1 Healthy 
+ Container v3live17378alt-cache-1 Healthy 
+ Image v3live17378alt-verify Building 
+ Image v3live17378alt-verify Built 
+ Container v3live17378alt-cache-1 Waiting 
+ Container v3live17378alt-api-1 Waiting 
+ Container v3live17378alt-db-1 Waiting 
+ Container v3live17378alt-api-1 Healthy 
+ Container v3live17378alt-db-1 Healthy 
+ Container v3live17378alt-cache-1 Healthy 
+ Container v3live17378alt-verify-run-c290e9044158 Creating 
+ Container v3live17378alt-verify-run-c290e9044158 Created
