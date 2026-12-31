@@ -14,7 +14,7 @@
     },
     {
       "name": "redis-server",
-      "version": "7.2",
+      "version": "7.2.4",
       "license": "RSALv2",
       "use": "cache image"
     },
