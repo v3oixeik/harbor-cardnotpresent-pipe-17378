@@ -10,10 +10,7 @@
 - runner: live_docker_compose
 - verify_rc: 1
 - tail:
-main
-    fn()
-  File "/workspace/tests/test_outputs.py", line 183, in test_watermark_never_regresses
-    assert advance_watermark(5000, 3000) == 5000
+nce_watermark(5000, 3000) == 5000
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError
 Traceback (most recent call last):
@@ -23,6 +20,26 @@ Traceback (most recent call last):
     assert dlq[0]["error_code"] == "bad_amount"
            ~~~^^^
 IndexError: list index out of range
+--- STDOUT ---
+then_id
+FAIL test_outputs.py::test_replay_parity_partial_vs_backfill
+FAIL test_outputs.py::test_replay_rerun_idempotent
+FAIL test_outputs.py::test_replay_respects_watermark
+PASS test_outputs.py::test_same_event_other_partition_kept
+PASS test_outputs.py::test_seed_fixture_shape_and_determinism
+FAIL test_outputs.py::test_uppercase_device_hash_quarantined
+PASS test_outputs.py::test_validate_valid_row_is_none
+FAIL test_outputs.py::test_validation_order_amount_before_currency
+FAIL test_outputs.py::test_velocity_custom_window
+FAIL test_outputs.py::test_velocity_dedups_internally
+PASS test_outputs.py::test_velocity_default_window_is_24h
+FAIL test_outputs.py::test_velocity_excludes_future
+FAIL test_outputs.py::test_velocity_ignores_corrupt
+PASS test_outputs.py::test_velocity_per_device_and_account
+FAIL test_outputs.py::test_velocity_window_half_open
+FAIL test_outputs.py::test_watermark_never_regresses
+FAIL test_outputs.py::test_zero_amount_quarantined
+RESULT passed=33 failed=51 elapsed_s=2.654
 
 ## Oracle Reference Solution
 - runner: live_docker_compose
@@ -32,35 +49,69 @@ IndexError: list index out of range
 245
 - live_redis_proof:
 4
-total_commands_processed:120
+total_commands_processed:121
 keyspace_hits:2
 keyspace_misses:0
 - tail:
-live17378oracle-db-1 Healthy 
- Image v3live17378oracle-verify Building 
- Image v3live17378oracle-verify Built 
- Container v3live17378oracle-cache-1 Waiting 
- Container v3live17378oracle-api-1 Waiting 
+ainer v3live17378oracle-api-1 Waiting 
  Container v3live17378oracle-db-1 Waiting 
+ Container v3live17378oracle-cache-1 Waiting 
  Container v3live17378oracle-db-1 Healthy 
- Container v3live17378oracle-cache-1 Healthy 
  Container v3live17378oracle-api-1 Healthy 
- Container v3live17378oracle-verify-run-419e5356637d Creating 
- Container v3live17378oracle-verify-run-419e5356637d Created
+ Container v3live17378oracle-cache-1 Healthy 
+ Container v3live17378oracle-verify-run-c9f35b29c4d4 Creating 
+ Container v3live17378oracle-verify-run-c9f35b29c4d4 Created
+--- STDOUT ---
+_then_id
+PASS test_outputs.py::test_replay_parity_partial_vs_backfill
+PASS test_outputs.py::test_replay_rerun_idempotent
+PASS test_outputs.py::test_replay_respects_watermark
+PASS test_outputs.py::test_same_event_other_partition_kept
+PASS test_outputs.py::test_seed_fixture_shape_and_determinism
+PASS test_outputs.py::test_uppercase_device_hash_quarantined
+PASS test_outputs.py::test_validate_valid_row_is_none
+PASS test_outputs.py::test_validation_order_amount_before_currency
+PASS test_outputs.py::test_velocity_custom_window
+PASS test_outputs.py::test_velocity_dedups_internally
+PASS test_outputs.py::test_velocity_default_window_is_24h
+PASS test_outputs.py::test_velocity_excludes_future
+PASS test_outputs.py::test_velocity_ignores_corrupt
+PASS test_outputs.py::test_velocity_per_device_and_account
+PASS test_outputs.py::test_velocity_window_half_open
+PASS test_outputs.py::test_watermark_never_regresses
+PASS test_outputs.py::test_zero_amount_quarantined
+RESULT passed=84 failed=0 elapsed_s=4.509
 
 ## Alternative Independent Solution
 - runner: live_docker_compose
 - verify_rc: 0
 - tail:
-lt-db-1 Healthy 
- Container v3live17378alt-cache-1 Healthy 
- Image v3live17378alt-verify Building 
- Image v3live17378alt-verify Built 
+8alt-db-1 Healthy 
  Container v3live17378alt-cache-1 Waiting 
  Container v3live17378alt-api-1 Waiting 
  Container v3live17378alt-db-1 Waiting 
+ Container v3live17378alt-cache-1 Healthy 
  Container v3live17378alt-api-1 Healthy 
  Container v3live17378alt-db-1 Healthy 
- Container v3live17378alt-cache-1 Healthy 
- Container v3live17378alt-verify-run-c290e9044158 Creating 
- Container v3live17378alt-verify-run-c290e9044158 Created
+ Container v3live17378alt-verify-run-e7445d991e65 Creating 
+ Container v3live17378alt-verify-run-e7445d991e65 Created
+--- STDOUT ---
+_then_id
+PASS test_outputs.py::test_replay_parity_partial_vs_backfill
+PASS test_outputs.py::test_replay_rerun_idempotent
+PASS test_outputs.py::test_replay_respects_watermark
+PASS test_outputs.py::test_same_event_other_partition_kept
+PASS test_outputs.py::test_seed_fixture_shape_and_determinism
+PASS test_outputs.py::test_uppercase_device_hash_quarantined
+PASS test_outputs.py::test_validate_valid_row_is_none
+PASS test_outputs.py::test_validation_order_amount_before_currency
+PASS test_outputs.py::test_velocity_custom_window
+PASS test_outputs.py::test_velocity_dedups_internally
+PASS test_outputs.py::test_velocity_default_window_is_24h
+PASS test_outputs.py::test_velocity_excludes_future
+PASS test_outputs.py::test_velocity_ignores_corrupt
+PASS test_outputs.py::test_velocity_per_device_and_account
+PASS test_outputs.py::test_velocity_window_half_open
+PASS test_outputs.py::test_watermark_never_regresses
+PASS test_outputs.py::test_zero_amount_quarantined
+RESULT passed=84 failed=0 elapsed_s=5.018
